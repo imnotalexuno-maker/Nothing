@@ -1,6 +1,6 @@
 {
   "name": "nothings",
-  "version": "26.1.01",
+  "version": "26.1.02",
   "private": true,
   "description": "Nothing — bot de propósito general para conversaciones privadas.",
   "type": "module",
