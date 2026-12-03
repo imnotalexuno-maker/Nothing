@@ -2,16 +2,20 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import qrcode from 'qrcode-terminal';
 
-const LOGO = [
-  '███╗   ██╗ ██████╗ ████████╗██╗  ██╗',
-  '████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║',
-  '██╔██╗ ██║██║   ██║   ██║   ███████║',
-  '██║╚██╗██║██║   ██║   ██║   ██╔══██║',
-  '██║ ╚████║╚██████╔╝   ██║   ██║  ██║',
-  '╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝'
-];
+const LETTERS = {
+  N: ['█   █', '██  █', '█ █ █', '█  ██', '█   █'],
+  O: [' ███ ', '█   █', '█   █', '█   █', ' ███ '],
+  T: ['█████', '  █  ', '  █  ', '  █  ', '  █  '],
+  H: ['█   █', '█   █', '█████', '█   █', '█   █'],
+  I: ['█████', '  █  ', '  █  ', '  █  ', '█████'],
+  G: [' ███ ', '█   █', '█  ██', '█   █', ' ███ ']
+};
 
-const line = '  ─────────────────────────────────────────────';
+const LOGO = Array.from({ length: 5 }, (_, row) =>
+  ['N', 'O', 'T', 'H', 'I', 'N', 'G'].map((letter) => LETTERS[letter][row]).join('  ')
+);
+
+const line = '  ─────────────────────────────────────────────────';
 
 export function showHeader(version) {
   console.clear();
