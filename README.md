@@ -2,52 +2,75 @@
 
 **Nothing** es un ecosistema tecnológico dedicado al desarrollo de bots, herramientas digitales, automatizaciones y soluciones innovadoras. Combina inteligencia artificial con funciones propias y utilidades especializadas para ofrecer experiencias prácticas más allá de un chatbot convencional.
 
-## Ecosistema
+## Producto principal
 
-- **Nothing-AI** — base tecnológica de inteligencia artificial y servicios que impulsan las capacidades de Nothing.
-- **Nothing** — producto principal de propósito general, diseñado para conversaciones privadas y uso cotidiano. Incluye asistencia, automatización, herramientas y utilidades; no depende exclusivamente de la IA.
-- **Nothing TSchool** — proyecto académico independiente, destinado a su propio entorno y experiencia de grupos escolares. No forma parte de Nothing para chats privados.
+**Nothing** es un bot de propósito general para conversaciones privadas y uso cotidiano. Incluye asistencia, herramientas, automatizaciones y utilidades; no depende exclusivamente de la IA.
 
-## Límite de producto
+**Nothing-AI** es la base tecnológica de inteligencia artificial que impulsa las capacidades de Nothing cuando son necesarias.
 
-Nothing para chats privados no incorpora funciones, comandos, módulos, planes, permisos ni flujos propios de Nothing TSchool. Ambos proyectos mantienen sus núcleos, configuraciones, datos y ciclos de desarrollo separados. Cualquier tecnología compartida deberá integrarse mediante interfaces explícitas y no trasladará funciones académicas a Nothing.
+**Nothing TSchool** es un proyecto académico independiente, destinado a su propio entorno de grupos escolares. No forma parte de Nothing para chats privados.
 
-## Principios del proyecto
+## Separación de proyectos
 
-1. **Utilidad primero:** cada función debe resolver una necesidad concreta.
-2. **Más que IA:** las herramientas propias y automatizaciones son parte central del producto.
-3. **Identidad independiente:** Nothing mantiene su propio propósito y experiencia.
-4. **Separación de proyectos:** Nothing TSchool no forma parte de la experiencia de chats privados de Nothing.
-5. **Privacidad y seguridad:** proteger credenciales, datos y conversaciones desde el diseño.
-6. **Mantenimiento:** priorizar código comprensible, pruebas y documentación.
+Nothing no incorpora funciones, comandos, módulos, planes, permisos ni flujos propios de Nothing TSchool. Ambos proyectos mantienen sus núcleos, configuraciones, datos y ciclos de desarrollo separados.
+
+## Nothing 26.1.0
+
+Primera base ejecutable del producto principal.
+
+- Interfaz de inicio ASCII para Termux y terminales compatibles.
+- Vinculación de WhatsApp mediante código QR o código de 8 dígitos.
+- Almacenamiento local de credenciales de sesión.
+- Arquitectura modular para conexión, terminal y comandos.
+- Comandos privados iniciales: `!help`, `!ping` y `!info`.
+- Reconexión automática cuando la conexión se interrumpe.
+
+## Instalación rápida en Termux
+
+Requiere Node.js 20 o superior.
+
+```bash
+pkg update && pkg upgrade
+pkg install nodejs-lts git
+git clone https://github.com/imnotalexuno-maker/Nothing.git
+cd Nothing
+npm install
+npm start
+```
+
+Consulta la [guía completa de instalación](docs/INSTALL.md).
+
+## Comandos iniciales
+
+| Comando | Función |
+|---|---|
+| `!help` | Muestra el menú |
+| `!ping` | Comprueba que Nothing responde |
+| `!info` | Muestra información del sistema |
+
+La versión inicial procesa comandos únicamente en chats privados. No implementa envío masivo ni automatizaciones de contacto.
+
+## Seguridad
+
+La sesión de WhatsApp se guarda localmente en `session/`, que está excluida de Git. Nunca compartas ni publiques esa carpeta: contiene credenciales que permiten mantener la cuenta vinculada.
+
+WhatsApp y sus marcas pertenecen a sus respectivos titulares. Este proyecto utiliza una biblioteca comunitaria no oficial y no está afiliado ni respaldado por WhatsApp. Úsalo únicamente con una cuenta que tengas autorización para vincular y respetando las condiciones de la plataforma.
 
 ## Versionado
 
-Nothing utiliza versionado basado en el año con el formato **`AA.V.PP`**:
-
-- `AA`: año en dos dígitos.
-- `V`: número de versión principal dentro del año.
-- `PP`: número de parche, con dos dígitos.
-
-Ejemplo: `26.1.05` corresponde a la quinta corrección de la primera versión principal de 2026. Consulta [la política de versionado](docs/VERSIONING.md).
-
-## Estado
-
-Este repositorio establece la identidad, la arquitectura conceptual y la dirección técnica de la marca principal Nothing. Es la base documental inicial; no representa todavía una implementación ejecutable del bot.
+Nothing utiliza el formato anual `AA.V.PP`. La versión inicial es `26.1.0`. Consulta [docs/VERSIONING.md](docs/VERSIONING.md).
 
 ## Documentación
 
-- [Ecosistema](docs/ECOSYSTEM.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
+- [Ecosistema](docs/ECOSYSTEM.md)
+- [Instalación en Termux](docs/INSTALL.md)
 - [Versionado](docs/VERSIONING.md)
 - [Hoja de ruta](docs/ROADMAP.md)
 - [Contribuir](CONTRIBUTING.md)
 - [Seguridad](SECURITY.md)
-
-## Idioma
-
-La documentación principal se mantiene en español. Los nombres de archivos, APIs, identificadores y términos técnicos pueden utilizar inglés cuando sea el estándar habitual.
+- [Changelog](CHANGELOG.md)
 
 ---
 
-Nothing — tecnología útil, herramientas propias y posibilidades sin limitarse a la IA.
+**NOTHING'S** — herramientas propias, automatización y tecnología útil.
