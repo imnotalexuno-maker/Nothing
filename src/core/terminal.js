@@ -2,22 +2,28 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import qrcode from 'qrcode-terminal';
 
-// Se conserva el diseño de bloques original y se completa la palabra NOTHING.
-const LOGO = [
-  '███╗   ██╗ ██████╗ ████████╗██╗  ██╗  ██████╗  ███╗   ██╗  ██████╗',
-  '████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║  ██╔══██╗ ████╗  ██║ ██╔════╝',
-  '██╔██╗ ██║██║   ██║   ██║   ███████║  ██║  ██║ ██╔██╗ ██║ ██║  ███╗',
-  '██║╚██╗██║██║   ██║   ██║   ██╔══██║  ██║  ██║ ██║╚██╗██║ ██║   ██║',
-  '██║ ╚████║╚██████╔╝   ██║   ██║  ██║  ██████╔╝ ██║ ╚████║ ╚██████╔╝',
-  '╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝  ╚═════╝  ╚═╝  ╚═══╝  ╚═════╝'
-];
+// Tipografía compacta de bloques: uniforme y legible en Termux.
+const FONT = {
+  N: ['█   █', '██  █', '█ █ █', '█  ██', '█   █'],
+  O: [' ███ ', '█   █', '█   █', '█   █', ' ███ '],
+  T: ['█████', '  █  ', '  █  ', '  █  ', '  █  '],
+  H: ['█   █', '█   █', '█████', '█   █', '█   █'],
+  I: ['█████', '  █  ', '  █  ', '  █  ', '█████'],
+  G: [' ███ ', '█   █', '█  ██', '█   █', ' ███ '],
+  "'": ['  █  ', '  █  ', '     ', '     ', '     '],
+  S: [' ████', '█    ', ' ███ ', '    █', '████ ']
+};
 
-const divider = () => `  ${'─'.repeat(Math.max(32, Math.min(68, (output.columns || 80) - 4)))}`;
+const WORD = "NOTHING'S";
+const LOGO = Array.from({ length: 5 }, (_, row) =>
+  WORD.split('').map(char => FONT[char][row]).join(' ')
+);
+const divider = () => `  ${'─'.repeat(Math.max(28, Math.min(58, (output.columns || 80) - 4)))}`;
 
 export function showHeader(version) {
   console.clear();
   console.log('');
-  for (const row of LOGO) console.log(` ${row}`);
+  for (const row of LOGO) console.log(`  ${row}`);
   console.log('');
   console.log("  NOTHING'S");
   console.log(divider());
@@ -42,7 +48,7 @@ export async function askConnectionMethod() {
     if (answer === '1') return { method: 'qr' };
 
     const phone = (await rl.question('  Número con código de país, sin +: ')).trim();
-    if (!/^\d{8,15}$/.test(phone)) {
+    if (!/^\\d{8,15}$/.test(phone)) {
       throw new Error('Número no válido. Usa únicamente dígitos e incluye el código de país.');
     }
     return { method: 'pairing', phone };
