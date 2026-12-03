@@ -58,7 +58,7 @@ export async function startConnection(selection) {
       status('WARN', shouldReconnect ? 'Conexión cerrada; reintentando...' : 'Sesión cerrada');
       if (shouldReconnect) {
         await wait(2500);
-        startConnection({ method: 'resume' }).catch((error) => {
+        startConnection(selection).catch((error) => {
           logger.error({ err: error }, 'Falló la reconexión');
         });
       } else {
