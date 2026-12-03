@@ -60,7 +60,7 @@ export function showPairingCode(code) {
   console.log('');
   console.log('  WhatsApp → Dispositivos vinculados');
   console.log('  → Vincular con número de teléfono');
-  console.log(line);
+  console.log(divider());
 }
 
 export function showQr(qr) {
