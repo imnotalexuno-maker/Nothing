@@ -48,7 +48,7 @@ export async function askConnectionMethod() {
     if (answer === '1') return { method: 'qr' };
 
     const phone = (await rl.question('  Número con código de país, sin +: ')).trim();
-    if (!/^\\d{8,15}$/.test(phone)) {
+    if (!/^\d{8,15}$/.test(phone)) {
       throw new Error('Número no válido. Usa únicamente dígitos e incluye el código de país.');
     }
     return { method: 'pairing', phone };
