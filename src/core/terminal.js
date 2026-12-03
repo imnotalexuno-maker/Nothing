@@ -2,20 +2,17 @@ import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import qrcode from 'qrcode-terminal';
 
-const LETTERS = {
-  N: ['█   █', '██  █', '█ █ █', '█  ██', '█   █'],
-  O: [' ███ ', '█   █', '█   █', '█   █', ' ███ '],
-  T: ['█████', '  █  ', '  █  ', '  █  ', '  █  '],
-  H: ['█   █', '█   █', '█████', '█   █', '█   █'],
-  I: ['█████', '  █  ', '  █  ', '  █  ', '█████'],
-  G: [' ███ ', '█   █', '█  ██', '█   █', ' ███ ']
-};
+// Se conserva el diseño de bloques original y se completa la palabra NOTHING.
+const LOGO = [
+  '███╗   ██╗ ██████╗ ████████╗██╗  ██╗  ██████╗  ███╗   ██╗  ██████╗',
+  '████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║  ██╔══██╗ ████╗  ██║ ██╔════╝',
+  '██╔██╗ ██║██║   ██║   ██║   ███████║  ██║  ██║ ██╔██╗ ██║ ██║  ███╗',
+  '██║╚██╗██║██║   ██║   ██║   ██╔══██║  ██║  ██║ ██║╚██╗██║ ██║   ██║',
+  '██║ ╚████║╚██████╔╝   ██║   ██║  ██║  ██████╔╝ ██║ ╚████║ ╚██████╔╝',
+  '╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝  ╚═════╝  ╚═╝  ╚═══╝  ╚═════╝'
+];
 
-const LOGO = Array.from({ length: 5 }, (_, row) =>
-  ['N', 'O', 'T', 'H', 'I', 'N', 'G'].map((letter) => LETTERS[letter][row]).join('  ')
-);
-
-const line = '  ─────────────────────────────────────────────────';
+const line = '  ─────────────────────────────────────────────────────────────────────────────';
 
 export function showHeader(version) {
   console.clear();
