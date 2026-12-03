@@ -4,12 +4,14 @@ Gracias por contribuir a Nothing.
 
 ## Antes de empezar
 - Revisa el README y los documentos de `docs/`.
-- Comprueba si el cambio corresponde a la marca, al producto Nothing o a un servicio de Nothing-AI.
-- Evita introducir dependencias entre Nothing y Nothing TSchool que mezclen sus núcleos.
+- Comprueba que el cambio corresponde al producto principal Nothing o a un servicio de Nothing-AI.
+- No incorpores código, comandos, módulos, planes, permisos ni flujos de Nothing TSchool.
+- Mantén el núcleo, la configuración y los datos de Nothing independientes de otros proyectos.
 
 ## Cambios
 - Mantén cada cambio enfocado y documentado.
 - Usa nombres claros y responsabilidades modulares.
+- Sigue el versionado anual `AA.V.PP` descrito en `docs/VERSIONING.md`.
 - No incluyas tokens, contraseñas, cookies, sesiones ni datos personales.
 - Añade o actualiza pruebas cuando cambie el comportamiento.
 - Describe limitaciones conocidas y cualquier cambio incompatible.
