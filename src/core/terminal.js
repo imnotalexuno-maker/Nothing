@@ -12,18 +12,18 @@ const LOGO = [
   '╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝  ╚═════╝  ╚═╝  ╚═══╝  ╚═════╝'
 ];
 
-const line = '  ─────────────────────────────────────────────────────────────────────────────';
+const divider = () => `  ${'─'.repeat(Math.max(32, Math.min(68, (output.columns || 80) - 4)))}`;
 
 export function showHeader(version) {
   console.clear();
   console.log('');
-  for (const row of LOGO) console.log(`  ${row}`);
+  for (const row of LOGO) console.log(` ${row}`);
   console.log('');
-  console.log("  N O T H I N G ' S");
-  console.log(line);
+  console.log("  NOTHING'S");
+  console.log(divider());
   console.log('  Private Messaging System');
   console.log(`  Version ${version}`);
-  console.log(line);
+  console.log(divider());
   console.log('');
 }
 
@@ -53,7 +53,7 @@ export async function askConnectionMethod() {
 
 export function showPairingCode(code) {
   console.log('');
-  console.log(line);
+  console.log(divider());
   console.log('  CÓDIGO DE VINCULACIÓN');
   console.log('');
   console.log(`       ${code}`);
