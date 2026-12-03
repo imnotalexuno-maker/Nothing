@@ -2,6 +2,12 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.02] — 2026-12-03
+
+### Fixed
+- Se compacta el encabezado de terminal: título sin espaciado artificial y separadores adaptables al ancho disponible.
+- Se mejora la distribución visual del menú de vinculación para evitar que las opciones parezcan una sola línea.
+
 ## [26.1.01] — 2026-12-03
 
 ### Fixed
