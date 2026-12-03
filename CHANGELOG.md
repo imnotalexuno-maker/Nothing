@@ -2,6 +2,11 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.04] — 2026-12-03
+
+### Fixed
+- Se corrige la validación del número telefónico para aceptar correctamente entre 8 y 15 dígitos.
+
 ## [26.1.03] — 2026-12-03
 
 ### Changed
