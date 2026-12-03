@@ -4,16 +4,16 @@
 
 Nothing es la marca principal del ecosistema. Su objetivo es crear productos tecnológicos útiles, con identidad propia y capacidades que no se reduzcan a conversar con una IA.
 
-**Nothing-AI es la base tecnológica**, no un producto que sustituya a la marca. Proporciona capacidades de IA y servicios reutilizables cuando un producto los necesita.
+**Nothing-AI es la base tecnológica** que proporciona capacidades de inteligencia artificial a Nothing cuando son necesarias.
 
 ## Productos
 
 ### Nothing — producto principal
 
-Bot de propósito general, con prioridad en conversaciones privadas y uso cotidiano.
+Bot de propósito general, diseñado para conversaciones privadas y uso cotidiano.
 
-Áreas posibles:
-- Asistencia general y conversación.
+Áreas de producto:
+- Asistencia general y conversación privada.
 - Herramientas independientes de IA.
 - Automatizaciones y utilidades.
 - Gestión de información y funciones personales.
@@ -21,25 +21,20 @@ Bot de propósito general, con prioridad en conversaciones privadas y uso cotidi
 
 La IA es una capacidad importante, pero no define por sí sola todo el producto.
 
-### Nothing TSchool — producto académico
+**Exclusión explícita:** Nothing no incorpora comandos, módulos, planes, permisos ni flujos académicos de Nothing TSchool en sus chats privados.
 
-Producto especializado en educación y uso en grupos escolares.
+### Nothing TSchool — proyecto independiente
 
-Áreas posibles:
-- Tareas, explicaciones e investigación.
-- Organización académica y recordatorios.
-- Herramientas para grupos y administración.
-- Funciones educativas con límites y permisos adecuados.
+Producto especializado en educación y uso en grupos escolares. Mantiene su propia identidad, configuración, código, datos y ciclo de despliegue. No es una modalidad ni una extensión de Nothing para chats privados.
 
-TSchool conserva su identidad, configuración y núcleo de producto. Su pertenencia al ecosistema no implica fusionar su código interno con Nothing.
+## Relación entre proyectos
 
-## Relación entre productos
-
-- La marca Nothing define la identidad general y la dirección del ecosistema.
-- Nothing-AI ofrece capacidades tecnológicas compartidas mediante interfaces bien definidas.
-- Nothing y Nothing TSchool deciden qué servicios utilizan y cómo los integran.
-- Los productos pueden compartir bibliotecas o servicios sin compartir sus núcleos de ejecución, datos privados ni configuraciones.
+- Nothing define su propia experiencia y dirección de producto.
+- Nothing-AI proporciona capacidades tecnológicas a Nothing mediante interfaces documentadas.
+- Nothing TSchool se desarrolla como proyecto separado.
+- La existencia de ambos proyectos bajo el ecosistema no implica compartir funciones, datos, comandos o núcleos de ejecución.
+- Cualquier reutilización futura de una biblioteca deberá ser explícita, modular y sin acoplar los productos.
 
 ## Regla de diseño
 
-**Compartir tecnología no significa acoplar productos.** Cada producto debe poder evolucionar, probarse, desplegarse y mantenerse de forma independiente.
+**Compartir una marca o tecnología no significa fusionar productos.** Nothing y Nothing TSchool deben evolucionar, probarse, desplegarse y mantenerse de forma independiente.
