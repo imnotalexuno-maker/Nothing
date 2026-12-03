@@ -23,7 +23,7 @@ export async function startConnection(selection) {
     generateHighQualityLinkPreview: false,
     connectTimeoutMs: 60000,
     keepAliveIntervalMs: 30000,
-    browser: ['Nothing', 'Chrome', '26.1.0']
+    browser: ['Nothing', 'Chrome', '26.1.01']
   });
 
   sock.ev.on('creds.update', saveCreds);
