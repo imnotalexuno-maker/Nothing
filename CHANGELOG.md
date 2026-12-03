@@ -2,6 +2,11 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.03] — 2026-12-03
+
+### Changed
+- Se sustituye la tipografía ASCII anterior por una fuente compacta de bloques 5×5, más uniforme y legible en terminales móviles.
+
 ## [26.1.02] — 2026-12-03
 
 ### Fixed
