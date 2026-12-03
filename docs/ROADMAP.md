@@ -9,15 +9,18 @@ La hoja de ruta es orientativa. Las fases se consideran completas cuando existe 
 - [x] Excluir las funciones y los flujos de Nothing TSchool del producto Nothing.
 - [x] Establecer límites de independencia entre proyectos.
 - [x] Definir el formato de versionado anual `AA.V.PP`.
+- [x] Crear una base ejecutable para Termux con menú de vinculación.
 - [ ] Definir identidad visual y lineamientos de marca.
 
-## Fase 2 — Especificación de Nothing
-- [ ] Inventariar funciones actuales y propuestas del bot principal.
-- [ ] Separar herramientas locales, automatizaciones e integraciones de IA.
-- [ ] Definir comandos, permisos y experiencia de chat privado.
-- [ ] Diseñar arquitectura ejecutable y estructura del proyecto.
-- [ ] Definir pruebas y criterios de calidad.
-- [ ] Verificar que no existan dependencias funcionales de TSchool.
+## Fase 2 — Núcleo de Nothing
+- [x] Crear estructura modular inicial.
+- [x] Añadir conexión de WhatsApp por QR y código de vinculación.
+- [x] Añadir persistencia local de sesión.
+- [x] Añadir comandos privados básicos.
+- [ ] Inventariar y priorizar herramientas propias de Nothing.
+- [ ] Definir permisos y configuración ampliada.
+- [ ] Añadir pruebas automatizadas y validación de reconexión.
+- [ ] Verificar compatibilidad en dispositivos Termux de distintas arquitecturas.
 
 ## Fase 3 — Plataforma Nothing-AI
 - [ ] Documentar contratos de los servicios de IA.
@@ -26,8 +29,7 @@ La hoja de ruta es orientativa. Las fases se consideran completas cuando existe 
 - [ ] Añadir pruebas de integración sin exponer credenciales.
 
 ## Fase 4 — Lanzamiento y mantenimiento
-- [ ] Preparar configuración segura y guía de instalación.
-- [ ] Incorporar CI y validaciones automáticas.
+- [ ] Preparar CI y validaciones automáticas.
 - [ ] Publicar changelog siguiendo `AA.V.PP`.
 - [ ] Documentar soporte, seguridad y proceso de incidencias.
 
