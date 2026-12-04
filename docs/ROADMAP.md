@@ -17,10 +17,13 @@ La hoja de ruta es orientativa. Las fases se consideran completas cuando existe 
 - [x] Añadir conexión de WhatsApp por QR y código de vinculación.
 - [x] Añadir persistencia local de sesión.
 - [x] Añadir comandos privados básicos.
+- [x] Esperar el evento QR antes de solicitar el código de vinculación.
+- [x] Limitar reconexiones automáticas y aplicar espera progresiva.
+- [x] Mostrar la versión real del producto en el comando de información.
+- [ ] Añadir pruebas automatizadas de conexión y reconexión.
+- [ ] Verificar compatibilidad en dispositivos Termux de distintas arquitecturas.
 - [ ] Inventariar y priorizar herramientas propias de Nothing.
 - [ ] Definir permisos y configuración ampliada.
-- [ ] Añadir pruebas automatizadas y validación de reconexión.
-- [ ] Verificar compatibilidad en dispositivos Termux de distintas arquitecturas.
 
 ## Fase 3 — Plataforma Nothing-AI
 - [ ] Documentar contratos de los servicios de IA.
