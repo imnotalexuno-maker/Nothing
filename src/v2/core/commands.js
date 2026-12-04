@@ -13,7 +13,7 @@ export function registerCommand(command) {
 }
 export function getCommands() { return [...registry.values()].sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)); }
 export function matchCommand(text, prefixes) {
-  const prefix = prefixes.find(x => text.startsWith(x));
+  const prefix = [...prefixes].sort((a,b) => b.length - a.length).find(x => text.startsWith(x));
   if (!prefix) return null;
   const body = text.slice(prefix.length).trim();
   if (!body) return null;
