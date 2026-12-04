@@ -160,7 +160,9 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 func main() {
-	_ = godotenv.Load("../.env", ".env")
+	for _, envPath := range []string{".env", "../.env"} {
+		if _, err := os.Stat(envPath); err == nil { _ = godotenv.Load(envPath); break }
+	}
 	cfg, err := loadConfig()
 	if err != nil { log.Fatal(err) }
 	if err := os.MkdirAll(filepath.Dir(cfg.dbPath), 0700); err != nil { log.Fatal(err) }
