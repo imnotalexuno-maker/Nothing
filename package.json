@@ -1,6 +1,6 @@
 {
   "name": "nothings",
-  "version": "26.1.10",
+  "version": "26.1.11",
   "private": true,
   "description": "Nothing — plataforma modular para conversaciones privadas.",
   "type": "module",
@@ -8,14 +8,16 @@
   "scripts": {
     "start": "node src/v2/index.js",
     "bridge": "cd bridge && go run ./cmd/nothing-bridge",
-    "check": "node --check src/v2/config.js && node --check src/v2/index.js && node --check src/v2/core/bridge.js && node --check src/v2/core/commands.js && node --check src/v2/core/store.js && node --check src/v2/core/plugins.js && node --check src/v2/core/runtime.js",
+    "check": "node --check src/v2/config.js && node --check src/v2/index.js && node --check src/v2/core/bridge.js && node --check src/v2/core/commands.js && node --check src/v2/core/connection.js && node --check src/v2/core/connection-policy.js && node --check src/v2/core/jid.js && node --check src/v2/core/store.js && node --check src/v2/core/plugins.js && node --check src/v2/core/runtime.js && node --check src/v2/core/session.js && node --check src/v2/core/terminal.js",
     "test": "node --test"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.24",
+    "dotenv": "^16.4.7",
     "pino": "^9.6.0",
-    "dotenv": "^16.4.7"
+    "qrcode-terminal": "^0.12.0"
   }
 }

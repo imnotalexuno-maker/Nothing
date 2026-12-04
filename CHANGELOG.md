@@ -2,6 +2,29 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.11] — 2026-12-03 — Direct Link
+
+### Added
+- Transporte directo con Baileys dentro del proceso: `npm start` muestra el menú Código/QR sin pedir ningún puente.
+- Variables `NOTHING_TRANSPORT`, `NOTHING_LINK_METHOD`, `NOTHING_PHONE` y `NOTHING_SESSION_DIR`.
+- Archivo de bloqueo `data/nothing.lock` para impedir dos instancias con la misma sesión.
+- Pruebas de vinculación, reconexión, limpieza de sesión, bloqueo y menú (Baileys simulado).
+
+### Changed
+- El conector Go/whatsmeow de 26.1.10 pasa a ser opcional (`NOTHING_TRANSPORT=bridge`).
+- Se aceptan chats privados con identificador LID además de `@s.whatsapp.net`; antes se descartaban en el runtime.
+- La consulta de la versión de WhatsApp Web se reintenta y, si falla, se usa la versión incluida en Baileys en lugar de detener el inicio.
+- La reconexión ya no se rinde por fallos de red: reintenta con espera progresiva (máximo 60 s).
+
+### Fixed
+- Error 401 repetido: una sesión rechazada (401, 500 o 411) se borra y se vincula de nuevo; antes quedaba en disco y fallaba en cada `npm start`.
+- Los eventos de un socket anterior ya no pueden escribir credenciales sobre una sesión nueva.
+- El reinicio que pide WhatsApp tras vincular (515) espera a que las credenciales estén guardadas antes de reconectar.
+- Un error 440 (sesión en uso en otro lado) detiene Nothing sin borrar la sesión.
+
+### Validation
+- Las pruebas usan un Baileys simulado. La vinculación real con WhatsApp y la ejecución en Termux siguen pendientes de validar con la cuenta autorizada.
+
 ## [26.1.08] — 2026-12-03 — Rebuild
 
 ### Added
