@@ -1,76 +1,73 @@
 # Nothing
 
-**Nothing** es un ecosistema tecnológico dedicado al desarrollo de bots, herramientas digitales, automatizaciones y soluciones innovadoras. Combina inteligencia artificial con funciones propias y utilidades especializadas para ofrecer experiencias prácticas más allá de un chatbot convencional.
+**Nothing** es un bot modular de propósito general para conversaciones privadas. Integra comandos, herramientas, automatizaciones y servicios de IA sin depender de un modelo para todas sus funciones.
 
-## Producto principal
+## Ecosistema
+- **Nothing:** producto principal para chats privados.
+- **Nothing-AI:** capa de proveedores y servicios de inteligencia artificial.
+- **Nothing TSchool:** producto académico independiente para grupos. No comparte runtime, comandos, datos ni sesiones con Nothing.
 
-**Nothing** es un bot de propósito general para conversaciones privadas y uso cotidiano. Incluye asistencia, herramientas, automatizaciones y utilidades; no depende exclusivamente de la IA.
+## Nothing 26.1.08 — Rebuild
 
-**Nothing-AI** es la base tecnológica de inteligencia artificial que impulsa las capacidades de Nothing cuando son necesarias.
+La reconstrucción introduce un runtime modular nuevo, conservando la versión anterior en el historial de Git.
 
-**Nothing TSchool** es un proyecto académico independiente, destinado a su propio entorno de grupos escolares. No forma parte de Nothing para chats privados.
+### Funciones incluidas
+- Multi-prefijo global configurable: !, /, . y # por defecto.
+- Prefijos personales: cada chat puede añadir, quitar o restablecer los suyos.
+- Registro de comandos y alias.
+- Cargador de plugins locales.
+- Almacenamiento local separado por chat.
+- Notas privadas explícitas: remember, recall y forget.
+- Diagnóstico de proceso: health, uptime y ping.
+- Control básico de frecuencia por comando.
+- Vinculación QR o código, sesión aislada y reconexión limitada.
+- Límite estricto: solo procesa mensajes de chats privados.
 
-## Separación de proyectos
-
-Nothing no incorpora funciones, comandos, módulos, planes, permisos ni flujos propios de Nothing TSchool. Ambos proyectos mantienen sus núcleos, configuraciones, datos y ciclos de desarrollo separados.
-
-## Nothing 26.1.0
-
-Primera base ejecutable del producto principal.
-
-- Interfaz de inicio ASCII para Termux y terminales compatibles.
-- Vinculación de WhatsApp mediante código QR o código de 8 dígitos.
-- Almacenamiento local de credenciales de sesión.
-- Arquitectura modular para conexión, terminal y comandos.
-- Comandos privados iniciales: `!help`, `!ping` y `!info`.
-- Reconexión automática cuando la conexión se interrumpe.
-
-## Instalación rápida en Termux
-
-Requiere Node.js 20 o superior.
-
-```bash
-pkg update && pkg upgrade
-pkg install nodejs-lts git
-git clone https://github.com/imnotalexuno-maker/Nothing.git
-cd Nothing
-npm install
-npm start
-```
-
-Consulta la [guía completa de instalación](docs/INSTALL.md).
-
-## Comandos iniciales
-
+### Comandos iniciales
 | Comando | Función |
 |---|---|
-| `!help` | Muestra el menú |
-| `!ping` | Comprueba que Nothing responde |
-| `!info` | Muestra información del sistema |
+| !help | Menú de comandos |
+| !ping | Latencia de respuesta |
+| !info | Versión y configuración |
+| !uptime | Tiempo activo |
+| !prefix | Configura tus prefijos |
+| !remember texto | Guarda una nota local |
+| !recall | Consulta tus notas |
+| !forget | Borra tus notas |
+| !health | Diagnóstico local |
+| !ai | Estado de la integración IA |
 
-La versión inicial procesa comandos únicamente en chats privados. No implementa envío masivo ni automatizaciones de contacto.
+Los prefijos también pueden ser /, . y #. Ejemplo: /help.
 
-## Seguridad
+## Instalación en Termux
 
-La sesión de WhatsApp se guarda localmente en `session/`, que está excluida de Git. Nunca compartas ni publiques esa carpeta: contiene credenciales que permiten mantener la cuenta vinculada.
+Requiere Node.js 20 o superior. Para probar la rama de reconstrucción:
 
-WhatsApp y sus marcas pertenecen a sus respectivos titulares. Este proyecto utiliza una biblioteca comunitaria no oficial y no está afiliado ni respaldado por WhatsApp. Úsalo únicamente con una cuenta que tengas autorización para vincular y respetando las condiciones de la plataforma.
+    pkg update && pkg upgrade
+    pkg install nodejs-lts git
+    git clone -b rebuild/26.1.08 https://github.com/imnotalexuno-maker/Nothing.git
+    cd Nothing
+    npm install
+    npm run check
+    npm test
+    npm start
 
-## Versionado
+Para actualizar una instalación existente, consulta la guía de instalación antes de cambiar de rama. No borres tu sesión antigua sin conservar un respaldo.
 
-Nothing utiliza el formato anual `AA.V.PP`. La versión inicial es `26.1.0`. Consulta [docs/VERSIONING.md](docs/VERSIONING.md).
+## Plugins
 
-## Documentación
+Los plugins se colocan en plugins/ y exportan register(api). El cargador registra comandos desde cada plugin. Los plugins ejecutan código con los permisos del proceso; no existe sandbox, así que instala únicamente código de confianza.
 
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Ecosistema](docs/ECOSYSTEM.md)
-- [Instalación en Termux](docs/INSTALL.md)
-- [Versionado](docs/VERSIONING.md)
-- [Hoja de ruta](docs/ROADMAP.md)
-- [Contribuir](CONTRIBUTING.md)
-- [Seguridad](SECURITY.md)
-- [Changelog](CHANGELOG.md)
+## Seguridad y privacidad
+- Nothing procesa chats privados; los grupos se ignoran.
+- La autenticación nueva se guarda en session-v2/, independiente de la sesión antigua y de TSchool.
+- Las notas se guardan en data/private-state.json en el dispositivo donde corre el bot.
+- No compartas carpetas de sesión, códigos de vinculación ni claves API.
+- La integración IA no se activa ni transmite mensajes hasta implementar y configurar un adaptador validado.
 
----
+## Desarrollo
 
-**NOTHING'S** — herramientas propias, automatización y tecnología útil.
+    npm run check
+    npm test
+
+WhatsApp y sus marcas pertenecen a sus respectivos titulares. Nothing utiliza una biblioteca comunitaria no oficial y no está afiliado ni respaldado por WhatsApp. Usa únicamente cuentas que tengas autorización para vincular.
