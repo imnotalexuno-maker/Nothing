@@ -8,8 +8,6 @@
 
 ## Instalación desde cero
 
-Desde Termux:
-
 ```bash
 pkg update && pkg upgrade
 pkg install nodejs-lts git
@@ -21,8 +19,6 @@ npm start
 ```
 
 ## Actualizar una instalación existente
-
-En la carpeta del proyecto:
 
 ```bash
 git pull
@@ -38,10 +34,12 @@ No borres la carpeta `session/` para actualizar. Esa carpeta conserva la autenti
 1. Ejecuta `npm start`.
 2. Elige QR o código de 8 dígitos.
 3. En WhatsApp abre **Dispositivos vinculados**.
-4. Selecciona **Vincular un dispositivo** o **Vincular con número de teléfono**, según el método.
+4. Selecciona la opción de vinculación correspondiente.
 5. Completa la vinculación desde tu propio teléfono.
 
-El código numérico se solicita cuando Baileys emite el evento de QR y tras una espera breve. El número debe incluir el código de país y contener solo dígitos.
+Antes de abrir el socket, Nothing consulta la revisión activa de WhatsApp Web. Si la consulta no está disponible, detiene el inicio para evitar usar silenciosamente una revisión antigua que pueda provocar un error 405.
+
+El número debe incluir el código de país y contener solo dígitos.
 
 La sesión se guarda localmente en `session/`. No compartas esa carpeta, no la subas a GitHub y no envíes sus archivos a nadie: permiten mantener el acceso a tu cuenta vinculada.
 
@@ -51,7 +49,7 @@ La sesión se guarda localmente en `session/`. No compartas esa carpeta, no la s
 - `!ping` — prueba de respuesta.
 - `!info` o `!version` — versión e información del sistema.
 
-En esta versión, Nothing responde únicamente a comandos en chats privados y no procesa grupos. No está diseñado para spam ni mensajería masiva.
+Nothing responde únicamente a comandos en chats privados y no procesa grupos. No está diseñado para spam ni mensajería masiva.
 
 ## Detener el bot
 
@@ -62,7 +60,8 @@ Pulsa `Ctrl + C` en Termux. Para volver a iniciarlo, ejecuta `npm start` desde l
 - Comprueba la versión con `node -v` (debe ser 20 o superior).
 - Ejecuta `npm run check` para comprobar la sintaxis de los archivos principales.
 - Si una dependencia falla, ejecuta `npm install` de nuevo.
-- Si la conexión se cierra, Nothing muestra el código de desconexión y realiza hasta cinco reintentos con espera progresiva.
+- Si aparece un error 405, comprueba que Nothing haya podido consultar la revisión actual de WhatsApp Web y que Termux tenga acceso a internet.
+- Si la conexión se cierra por otros motivos, Nothing realiza hasta cinco reintentos con espera progresiva.
 - Si se alcanza el límite de reintentos, comprueba internet y vuelve a ejecutar `npm start`.
 - Si WhatsApp revocó la sesión, vuelve a vincular el dispositivo. Conserva una copia local de `session/` antes de realizar cualquier cambio; no la publiques ni la compartas.
 
@@ -70,4 +69,5 @@ Pulsa `Ctrl + C` en Termux. Para volver a iniciarlo, ejecuta `npm start` desde l
 
 - No compartas códigos de vinculación, archivos de sesión ni credenciales.
 - No subas `.env` ni `session/` al repositorio.
+- El registro predeterminado evita imprimir los mensajes informativos internos de Baileys.
 - Usa el bot solo con cuentas y conversaciones para las que tengas autorización.
