@@ -4,6 +4,12 @@ session-v2/
 session_backup*/
 auth_info/
 data/
+bridge/data/
+bridge/*.db
+bridge/*.db-shm
+bridge/*.db-wal
+bridge/nothing-bridge
 .env
+bridge/.env
 *.log
 .DS_Store

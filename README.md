@@ -1,73 +1,87 @@
 # Nothing
 
-**Nothing** es un bot modular de propósito general para conversaciones privadas. Integra comandos, herramientas, automatizaciones y servicios de IA sin depender de un modelo para todas sus funciones.
+**Nothing** es un bot modular de propósito general para conversaciones privadas.
 
 ## Ecosistema
 - **Nothing:** producto principal para chats privados.
 - **Nothing-AI:** capa de proveedores y servicios de inteligencia artificial.
 - **Nothing TSchool:** producto académico independiente para grupos. No comparte runtime, comandos, datos ni sesiones con Nothing.
 
-## Nothing 26.1.08 — Rebuild
+## Nothing 26.1.10 — ReStructure
 
-La reconstrucción introduce un runtime modular nuevo, conservando la versión anterior en el historial de Git.
+ReStructure separa la lógica del bot y la conexión con WhatsApp:
 
-### Funciones incluidas
-- Multi-prefijo global configurable: !, /, . y # por defecto.
-- Prefijos personales: cada chat puede añadir, quitar o restablecer los suyos.
+- **Runtime:** Node.js 20+, comandos, plugins, prefijos y datos privados.
+- **Transporte:** Go + `whatsmeow`, sin dependencia directa de Baileys.
+- **Almacenamiento de sesión:** SQLite persistente del lado del conector.
+- **Comunicación interna:** API HTTP limitada a loopback y webhook autenticado.
+- **Privacidad:** solo JIDs directos `s.whatsapp.net`; grupos, difusión y estados se ignoran o rechazan.
+- **Seguridad:** dos secretos independientes, límites de payload y sin puertos públicos para el conector.
+
+### Funciones del runtime
+- Prefijos globales configurables: `!`, `/`, `.` y `#` por defecto.
+- Prefijos personales por chat.
 - Registro de comandos y alias.
-- Cargador de plugins locales.
-- Almacenamiento local separado por chat.
-- Notas privadas explícitas: remember, recall y forget.
-- Diagnóstico de proceso: health, uptime y ping.
-- Control básico de frecuencia por comando.
-- Vinculación QR o código, sesión aislada y reconexión limitada.
-- Límite estricto: solo procesa mensajes de chats privados.
+- Plugins locales.
+- Notas privadas explícitas.
+- Diagnóstico de proceso.
+- Control de frecuencia por comando.
+- No incorpora módulos ni comandos de Nothing TSchool.
 
 ### Comandos iniciales
 | Comando | Función |
 |---|---|
-| !help | Menú de comandos |
-| !ping | Latencia de respuesta |
-| !info | Versión y configuración |
-| !uptime | Tiempo activo |
-| !prefix | Configura tus prefijos |
-| !remember texto | Guarda una nota local |
-| !recall | Consulta tus notas |
-| !forget | Borra tus notas |
-| !health | Diagnóstico local |
-| !ai | Estado de la integración IA |
+| `!help` | Centro de comandos |
+| `!ping` | Latencia de respuesta |
+| `!info` | Información de versión |
+| `!uptime` | Tiempo activo |
+| `!prefix` | Configura prefijos |
+| `!remember texto` | Guarda una nota local |
+| `!recall` | Consulta notas |
+| `!forget` | Borra notas |
+| `!health` | Diagnóstico local |
+| `!ai` | Estado de IA |
 
-Los prefijos también pueden ser /, . y #. Ejemplo: /help.
+## Requisitos
+- Node.js 20 o superior.
+- Go 1.26 o superior.
+- Una máquina privada donde se ejecuten ambos procesos.
+- Acceso de red a WhatsApp.
 
-## Instalación en Termux
+## Configuración
+1. Copia `.env.example` a `.env`.
+2. Genera dos secretos aleatorios distintos de al menos 32 caracteres.
+3. Configura `BRIDGE_API_TOKEN` y `BRIDGE_WEBHOOK_TOKEN` en el archivo `.env`.
+4. No compartas ni subas `.env`, QR o base de datos de sesión.
+5. Consulta `bridge/README.md` para la vinculación QR y la configuración del conector.
 
-Requiere Node.js 20 o superior. Para probar la rama de reconstrucción:
+## Ejecución
+En una terminal:
 
-    pkg update && pkg upgrade
-    pkg install nodejs-lts git
-    git clone -b rebuild/26.1.08 https://github.com/imnotalexuno-maker/Nothing.git
-    cd Nothing
-    npm install
-    npm run check
-    npm test
-    npm start
+```sh
+npm install
+npm run check
+npm test
+npm start
+```
 
-Para actualizar una instalación existente, consulta la guía de instalación antes de cambiar de rama. No borres tu sesión antigua sin conservar un respaldo.
+En otra terminal:
 
-## Plugins
+```sh
+cd bridge
+go mod tidy
+go test ./...
+go run ./cmd/nothing-bridge
+```
 
-Los plugins se colocan en plugins/ y exportan register(api). El cargador registra comandos desde cada plugin. Los plugins ejecutan código con los permisos del proceso; no existe sandbox, así que instala únicamente código de confianza.
+El conector escucha únicamente en loopback. Para acceder al QR desde otra máquina, utiliza un túnel SSH y la ruta autenticada `/qr.png`. No abras el puerto del conector a Internet.
 
 ## Seguridad y privacidad
-- Nothing procesa chats privados; los grupos se ignoran.
-- La autenticación nueva se guarda en session-v2/, independiente de la sesión antigua y de TSchool.
-- Las notas se guardan en data/private-state.json en el dispositivo donde corre el bot.
-- No compartas carpetas de sesión, códigos de vinculación ni claves API.
-- La integración IA no se activa ni transmite mensajes hasta implementar y configurar un adaptador validado.
+- No compartas tokens, QR ni base de datos de sesión.
+- No subas archivos `.env`, bases de datos ni sesiones a Git.
+- El conector usa un protocolo no oficial de WhatsApp y puede verse afectado por cambios del servicio.
+- Nothing no está afiliado ni respaldado por WhatsApp.
+- Los plugins son código Node.js de confianza y no están aislados en un sandbox.
 
-## Desarrollo
-
-    npm run check
-    npm test
-
-WhatsApp y sus marcas pertenecen a sus respectivos titulares. Nothing utiliza una biblioteca comunitaria no oficial y no está afiliado ni respaldado por WhatsApp. Usa únicamente cuentas que tengas autorización para vincular.
+## Pruebas
+GitHub Actions ejecuta comprobaciones Node.js y Go. Una compilación correcta no equivale a una prueba de vinculación real: el inicio de sesión, la recepción y el envío deben validarse en un entorno controlado con la cuenta autorizada.
