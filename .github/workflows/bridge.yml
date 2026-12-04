@@ -1,0 +1,35 @@
+name: Nothing bridge CI
+on:
+  push:
+    branches: ["restructure/**"]
+    paths:
+      - "bridge/**"
+      - ".github/workflows/bridge.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bridge/**"
+      - ".github/workflows/bridge.yml"
+permissions:
+  contents: read
+jobs:
+  go-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: bridge/go.mod
+      - name: Download dependencies
+        working-directory: bridge
+        run: go mod tidy
+      - name: Verify formatting
+        working-directory: bridge
+        run: test -z "$(gofmt -l .)"
+      - name: Run tests
+        working-directory: bridge
+        run: go test ./...
+      - name: Build
+        working-directory: bridge
+        run: go build ./cmd/nothing-bridge
