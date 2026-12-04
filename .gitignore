@@ -1,6 +1,9 @@
 node_modules/
 session/
+session-v2/
+session_backup*/
 auth_info/
+data/
 .env
 *.log
 .DS_Store
