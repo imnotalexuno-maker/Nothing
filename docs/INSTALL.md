@@ -1,75 +1,69 @@
-# Instalación en Termux
+# Instalación en Termux — Nothing 26.1.08
 
 ## Requisitos
 - Android con Termux actualizado desde una fuente confiable.
 - Node.js 20 o superior y npm.
 - Una cuenta de WhatsApp que tengas autorización para vincular.
 
-## Instalación desde cero
-```bash
-pkg update && pkg upgrade
-pkg install nodejs-lts git
-git clone https://github.com/imnotalexuno-maker/Nothing.git
-cd Nothing
-npm install
-npm run check
-npm start
-```
+## Probar la reconstrucción en una carpeta independiente
 
-## Actualizar una instalación existente
-```bash
-git pull
-npm install
-npm run check
-npm start
-```
+Esto permite conservar el proyecto anterior y su sesión intactos:
 
-No borres la carpeta `session/` para actualizar. Esa carpeta conserva la autenticación local de Nothing.
+    pkg update && pkg upgrade
+    pkg install nodejs-lts git
+    git clone -b rebuild/26.1.08 https://github.com/imnotalexuno-maker/Nothing.git Nothing-26
+    cd Nothing-26
+    npm install
+    npm run check
+    npm test
+    npm start
+
+El runtime nuevo guarda su autenticación en session-v2/; no reutiliza la carpeta session/ anterior. No copies credenciales entre proyectos.
 
 ## Vinculación
-1. Ejecuta `npm start`.
+1. Ejecuta npm start.
 2. Elige QR o código de 8 dígitos.
-3. En WhatsApp abre **Dispositivos vinculados**.
-4. Selecciona la opción de vinculación correspondiente.
-5. Completa la vinculación desde tu propio teléfono.
+3. En WhatsApp abre Dispositivos vinculados.
+4. Completa la vinculación desde tu propio teléfono.
+5. Nunca compartas el código ni la carpeta session-v2/.
 
-Antes de abrir el socket, Nothing consulta la revisión activa de WhatsApp Web. Si la consulta no está disponible, detiene el inicio para evitar usar silenciosamente una revisión antigua que pueda provocar un error 405.
+Nothing consulta la versión actual de WhatsApp Web antes de abrir el socket. Si no puede verificarla, detiene el inicio en lugar de usar una revisión antigua.
 
-El número debe incluir el código de país y contener solo dígitos.
+## Multi-prefijo
 
-La sesión de Nothing se guarda en la carpeta `session/` de este repositorio. No compartas esa carpeta ni la subas a GitHub.
+Prefijos globales predeterminados: !, /, . y #. Puedes usar cualquiera:
+- !help
+- /help
+- .help
+- #help
 
-## Nothing + Nothing TSchool
-Los dos productos pueden funcionar al mismo tiempo con el mismo número como dispositivos vinculados independientes, siempre que WhatsApp permita añadir otro dispositivo.
+Cada chat puede personalizar su lista:
+- prefix — ver prefijos.
+- prefix add ? — añadir uno.
+- prefix remove # — quitar uno.
+- prefix reset — volver a los globales.
 
-- **Nothing:** procesa chats privados y guarda su sesión en `Nothing/session/`.
-- **Nothing TSchool:** procesa grupos y guarda su sesión en `Nothing-TSchool/session/`.
-- Nunca copies una carpeta `session/` de un proyecto al otro.
-- No ejecutes dos instancias del mismo producto usando la misma carpeta de sesión.
-- Cada producto debe vincularse por separado desde **WhatsApp > Dispositivos vinculados**.
+Las preferencias se guardan localmente por chat.
 
-Para mantener ambos activos, inicia cada proyecto en una sesión distinta de Termux. En una sesión ejecuta Nothing; en otra, Nothing TSchool. Si TSchool ya está gestionado por su watchdog, comprueba su estado antes de iniciar otro proceso.
+## Comandos y privacidad
+- help, ping, info, uptime y health.
+- prefix para personalización.
+- remember texto, recall y forget para notas locales explícitas.
+- ai muestra el estado del adaptador; no activa un proveedor ni transmite mensajes.
 
-## Comandos iniciales
-- `!help` — menú de comandos.
-- `!ping` — prueba de respuesta.
-- `!info` o `!version` — versión e información del sistema.
+Nothing procesa exclusivamente chats privados. Los grupos, estados y otros destinos no se procesan.
 
-Nothing responde únicamente a comandos en chats privados y no procesa grupos.
+## Plugins
 
-## Detener Nothing
-Pulsa `Ctrl + C` en la sesión de Termux donde se ejecuta Nothing. Para volver a iniciarlo, ejecuta `npm start` desde la carpeta del proyecto.
+Los plugins JavaScript se cargan desde plugins/ y deben exportar register(api). Se ejecutan con los permisos completos del proceso Node.js y esta versión no incluye sandbox. Instala solo plugins cuyo código y origen revisaste.
 
-## Solución de problemas
-- Comprueba la versión con `node -v` (debe ser 20 o superior).
-- Ejecuta `npm run check` para comprobar la sintaxis de los archivos principales.
-- Si una dependencia falla, ejecuta `npm install` de nuevo.
-- Si aparece un error 405, comprueba que Nothing haya podido consultar la revisión actual de WhatsApp Web y que Termux tenga acceso a internet.
-- Si la conexión se cierra por otros motivos, Nothing realiza hasta cinco reintentos con espera progresiva.
-- Si WhatsApp revocó la sesión, vuelve a vincular el dispositivo correspondiente. No borres ni compartas la sesión del otro proyecto.
+## Nothing y Nothing TSchool
 
-## Seguridad
-- No compartas códigos de vinculación, archivos de sesión ni credenciales.
-- No subas `.env` ni `session/` al repositorio.
-- El registro predeterminado evita imprimir los mensajes informativos internos de Baileys.
-- Usa el bot solo con cuentas y conversaciones para las que tengas autorización.
+Son proyectos independientes. Cada uno debe tener su propio proceso y carpeta de sesión. Nothing 26.1.08 usa session-v2/; TSchool conserva su propio directorio de autenticación. No copies ni compartas carpetas de sesión.
+
+## Diagnóstico
+- node -v debe mostrar Node.js 20 o superior.
+- npm run check valida la sintaxis.
+- npm test ejecuta pruebas del parser multi-prefijo.
+- Si WhatsApp revocó la sesión, vuelve a vincular el dispositivo de Nothing.
+- Un cierre de autenticación no recuperable detiene la reconexión automática.
