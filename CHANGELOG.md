@@ -2,6 +2,30 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.05] — 2026-12-03
+
+### Fixed
+- El código de vinculación se solicita después de recibir el evento QR de Baileys y una espera de seguridad.
+- Se elimina la reconexión recursiva sin límite.
+- Se implementan hasta cinco reintentos con espera progresiva.
+- Se detiene la reconexión automática ante cierres de sesión no recuperables.
+- Se registran códigos y motivos de desconexión sin imprimir credenciales ni códigos de vinculación.
+- Se muestra la versión real del paquete en `!info` y `!version`.
+
+### Changed
+- Se actualiza Baileys a la última versión de la rama estable 6.x (`^6.7.24`).
+- Se mejora la lectura de texto de mensajes con envolturas comunes de WhatsApp.
+- Se actualizan las instrucciones de instalación, actualización y diagnóstico.
+
+### Security
+- Se conserva la separación de sesión local y repositorio.
+- Nothing continúa limitado a chats privados; no se añaden funciones de envío masivo.
+- Nothing TSchool permanece fuera de este proyecto.
+
+### Validation
+- La sintaxis se puede comprobar con `npm run check`.
+- La vinculación real y la reconexión deben validarse en Termux; no se declaran probadas en un dispositivo desde este cambio.
+
 ## [26.1.04] — 2026-12-03
 
 ### Fixed
