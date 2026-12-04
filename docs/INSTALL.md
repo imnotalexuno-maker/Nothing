@@ -6,20 +6,32 @@
 - Node.js 20 o superior y npm.
 - Una cuenta de WhatsApp que tengas autorización para vincular.
 
-## Instalación
+## Instalación desde cero
 
 Desde Termux:
 
 ```bash
 pkg update && pkg upgrade
 pkg install nodejs-lts git
- git clone https://github.com/imnotalexuno-maker/Nothing.git
+git clone https://github.com/imnotalexuno-maker/Nothing.git
 cd Nothing
 npm install
+npm run check
 npm start
 ```
 
-Si ya clonaste el repositorio, entra en su carpeta y ejecuta `git pull` antes de `npm install`.
+## Actualizar una instalación existente
+
+En la carpeta del proyecto:
+
+```bash
+git pull
+npm install
+npm run check
+npm start
+```
+
+No borres la carpeta `session/` para actualizar. Esa carpeta conserva la autenticación local.
 
 ## Vinculación
 
@@ -29,15 +41,17 @@ Si ya clonaste el repositorio, entra en su carpeta y ejecuta `git pull` antes de
 4. Selecciona **Vincular un dispositivo** o **Vincular con número de teléfono**, según el método.
 5. Completa la vinculación desde tu propio teléfono.
 
+El código numérico se solicita cuando Baileys emite el evento de QR y tras una espera breve. El número debe incluir el código de país y contener solo dígitos.
+
 La sesión se guarda localmente en `session/`. No compartas esa carpeta, no la subas a GitHub y no envíes sus archivos a nadie: permiten mantener el acceso a tu cuenta vinculada.
 
 ## Comandos iniciales
 
 - `!help` — menú de comandos.
 - `!ping` — prueba de respuesta.
-- `!info` — información del sistema.
+- `!info` o `!version` — versión e información del sistema.
 
-En esta versión inicial, el bot responde únicamente a comandos en chats privados y no procesa grupos. No está diseñado para spam ni mensajería masiva.
+En esta versión, Nothing responde únicamente a comandos en chats privados y no procesa grupos. No está diseñado para spam ni mensajería masiva.
 
 ## Detener el bot
 
@@ -46,6 +60,14 @@ Pulsa `Ctrl + C` en Termux. Para volver a iniciarlo, ejecuta `npm start` desde l
 ## Solución de problemas
 
 - Comprueba la versión con `node -v` (debe ser 20 o superior).
+- Ejecuta `npm run check` para comprobar la sintaxis de los archivos principales.
 - Si una dependencia falla, ejecuta `npm install` de nuevo.
-- Si la sesión se desconectó, vuelve a iniciar el proceso y sigue el estado que muestra la terminal.
-- No borres `session/` salvo que quieras desvincular la sesión local y realizar una vinculación nueva.
+- Si la conexión se cierra, Nothing muestra el código de desconexión y realiza hasta cinco reintentos con espera progresiva.
+- Si se alcanza el límite de reintentos, comprueba internet y vuelve a ejecutar `npm start`.
+- Si WhatsApp revocó la sesión, vuelve a vincular el dispositivo. Conserva una copia local de `session/` antes de realizar cualquier cambio; no la publiques ni la compartas.
+
+## Seguridad
+
+- No compartas códigos de vinculación, archivos de sesión ni credenciales.
+- No subas `.env` ni `session/` al repositorio.
+- Usa el bot solo con cuentas y conversaciones para las que tengas autorización.
