@@ -77,7 +77,7 @@ func loadConfig() (config, error) {
 }
 
 func privateJID(jid types.JID) bool {
-	return jid.Server == types.DefaultUserServer && jid.User != ""
+	if jid.User == "" { return false }; switch jid.Server { case types.DefaultUserServer, types.HiddenUserServer, types.LegacyUserServer, types.HostedServer, types.HostedLIDServer: return true; default: return false }
 }
 
 func messageText(message *waE2E.Message) string {
