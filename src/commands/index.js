@@ -1,20 +1,52 @@
+import { readFile } from 'node:fs/promises';
+
 const COMMAND_PREFIX = process.env.BOT_PREFIX || '!';
+const packageInfo = JSON.parse(
+  await readFile(new URL('../../package.json', import.meta.url), 'utf8')
+);
+
+function unwrapMessageContent(content) {
+  let current = content;
+
+  // Support common WhatsApp wrappers without processing group conversations.
+  for (let depth = 0; depth < 5 && current; depth += 1) {
+    const wrapped =
+      current.ephemeralMessage?.message ??
+      current.viewOnceMessage?.message ??
+      current.viewOnceMessageV2?.message ??
+      current.documentWithCaptionMessage?.message;
+
+    if (!wrapped) break;
+    current = wrapped;
+  }
+
+  return current;
+}
+
+function extractText(message) {
+  const content = unwrapMessageContent(message.message);
+  return (
+    content?.conversation ??
+    content?.extendedTextMessage?.text ??
+    content?.imageMessage?.caption ??
+    content?.videoMessage?.caption ??
+    content?.documentMessage?.caption ??
+    ''
+  ).trim();
+}
 
 export async function handlePrivateMessage(sock, message, logger) {
   const jid = message.key?.remoteJid;
   if (!jid || !jid.endsWith('@s.whatsapp.net')) return;
   if (message.key?.fromMe || message.key?.isGroup || !message.message) return;
 
-  const body =
-    message.message.conversation ??
-    message.message.extendedTextMessage?.text ??
-    message.message.imageMessage?.caption ??
-    '';
-
-  const text = body.trim();
+  const text = extractText(message);
   if (!text.startsWith(COMMAND_PREFIX)) return;
 
-  const [command] = text.slice(COMMAND_PREFIX.length).trim().toLowerCase().split(/\s+/);
+  const commandLine = text.slice(COMMAND_PREFIX.length).trim();
+  const [command] = commandLine.toLowerCase().split(/\s+/);
+  if (!command) return;
+
   let response;
 
   switch (command) {
@@ -34,7 +66,8 @@ export async function handlePrivateMessage(sock, message, logger) {
       ].join('\n');
       break;
     case 'info':
-      response = "*NOTHING 26.1.0*\nSistema principal para conversaciones privadas.\nEstado: activo.";
+    case 'version':
+      response = `*NOTHING ${packageInfo.version}*\nSistema principal para conversaciones privadas.\nEstado: activo.`;
       break;
     default:
       return;
@@ -43,6 +76,6 @@ export async function handlePrivateMessage(sock, message, logger) {
   try {
     await sock.sendMessage(jid, { text: response }, { quoted: message });
   } catch (error) {
-    logger.error({ err: error }, 'No se pudo responder al comando');
+    logger.error({ message: error?.message }, 'No se pudo responder al comando');
   }
 }
