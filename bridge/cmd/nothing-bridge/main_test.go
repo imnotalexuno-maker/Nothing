@@ -12,6 +12,7 @@ import (
 func TestPrivateJIDPolicy(t *testing.T) {
 	cases := []struct{ jid types.JID; want bool }{
 		{types.NewJID("5215555555555", types.DefaultUserServer), true},
+		{types.NewJID("lid-user", types.HiddenUserServer), true},
 		{types.NewJID("12345", types.GroupServer), false},
 		{types.NewJID("status", types.BroadcastServer), false},
 		{types.JID{}, false},
