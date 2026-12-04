@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { config } from '../config.js';
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const logger = pino({ level:config.logLevel });
-const terminalCodes = new Set([DisconnectReason.loggedOut,DisconnectReason.badSession,DisconnectReason.forbidden,DisconnectReason.connectionReplaced,DisconnectReason.multideviceMismatch]);
+const terminalCodes = new Set([DisconnectReason.loggedOut,DisconnectReason.badSession,DisconnectReason.forbidden,DisconnectReason.connectionReplaced,DisconnectReason.multideviceMismatch].filter(value => value !== undefined));
 function codeOf(error) { return error?.output?.statusCode ?? error?.data?.statusCode; }
 async function askMode() {
   const { createInterface } = await import('node:readline/promises');
