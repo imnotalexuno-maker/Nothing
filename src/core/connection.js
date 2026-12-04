@@ -3,10 +3,14 @@ import makeWASocket, {
   fetchLatestWaWebVersion,
   useMultiFileAuthState
 } from '@whiskeysockets/baileys';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pino from 'pino';
 import { handlePrivateMessage } from '../commands/index.js';
 import { showPairingCode, showQr, status } from './terminal.js';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SESSION_DIR = path.join(ROOT, 'session');
 const logger = pino({ level: process.env.LOG_LEVEL || 'warn' });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_RECONNECT_ATTEMPTS = 5;
@@ -29,8 +33,6 @@ function isTerminalDisconnect(code) {
 export async function startConnection(selection) {
   status('INFO', 'Consultando la versión actual de WhatsApp Web');
 
-  // A fixed/bundled WA Web revision can be rejected with 405 after the
-  // Noise handshake. Resolve the live client_revision before opening a socket.
   const versionResult = await fetchLatestWaWebVersion({ timeout: 15000 });
   if (!versionResult.isLatest || !Array.isArray(versionResult.version)) {
     logger.error(
@@ -45,7 +47,9 @@ export async function startConnection(selection) {
   const waVersion = versionResult.version;
   status('OK', `Versión de WhatsApp Web detectada: ${waVersion.join('.')}`);
 
-  const { state, saveCreds } = await useMultiFileAuthState('./session');
+  // La ruta es absoluta y pertenece exclusivamente al repositorio Nothing.
+  // No reutilizar las credenciales de Nothing TSchool ni de otra instancia.
+  const { state, saveCreds } = await useMultiFileAuthState(SESSION_DIR);
   let activeSocket = null;
   let reconnectAttempts = 0;
   let stopped = false;
@@ -66,7 +70,7 @@ export async function startConnection(selection) {
       generateHighQualityLinkPreview: false,
       connectTimeoutMs: 60000,
       keepAliveIntervalMs: 30000,
-      browser: ['Nothing', 'Chrome', '26.1.06']
+      browser: ['Nothing', 'Chrome', '26.1.07']
     });
 
     activeSocket = sock;
@@ -75,9 +79,7 @@ export async function startConnection(selection) {
     sock.ev.on('connection.update', (update) => {
       const { connection, lastDisconnect, qr } = update;
 
-      if (qr && selection.method === 'qr') {
-        showQr(qr);
-      }
+      if (qr && selection.method === 'qr') showQr(qr);
 
       if (
         qr &&
