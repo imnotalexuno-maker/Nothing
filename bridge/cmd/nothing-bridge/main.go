@@ -23,7 +23,7 @@ import (
 	"go.mau.fi/whatsmeow/store/sqlstore"
 	"go.mau.fi/whatsmeow/types"
 	"go.mau.fi/whatsmeow/types/events"
-	waLog "go.mau.fi/whatsmeow/util/log"
+	"github.com/joho/godotenv"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -77,7 +77,7 @@ func loadConfig() (config, error) {
 }
 
 func privateJID(jid types.JID) bool {
-	return jid.Server == types.DefaultUserServer && jid.User != "" && !jid.IsEmpty()
+	return jid.Server == types.DefaultUserServer && jid.User != ""
 }
 
 func messageText(message *waE2E.Message) string {
@@ -160,6 +160,7 @@ func securityHeaders(next http.Handler) http.Handler {
 }
 
 func main() {
+	_ = godotenv.Load("../.env", ".env")
 	cfg, err := loadConfig()
 	if err != nil { log.Fatal(err) }
 	if err := os.MkdirAll(filepath.Dir(cfg.dbPath), 0700); err != nil { log.Fatal(err) }
@@ -173,6 +174,8 @@ func main() {
 	device, err := container.GetFirstDevice(context.Background())
 	if err != nil { log.Fatalf("load WhatsApp device: %v", err) }
 	client := whatsmeow.NewClient(device, nil)
+	client.EnableAutoReconnect = true
+	client.InitialAutoReconnect = true
 	b := &bridge{client: client, cfg: cfg, httpClient: &http.Client{Timeout: 10*time.Second}}
 
 	client.AddEventHandler(func(raw any) {
@@ -219,8 +222,6 @@ func main() {
 			}
 		}()
 	} else {
-		client.EnableAutoReconnect = true
-		client.InitialAutoReconnect = true
 		if err := client.Connect(); err != nil { log.Fatalf("connect WhatsApp: %v", err) }
 	}
 
