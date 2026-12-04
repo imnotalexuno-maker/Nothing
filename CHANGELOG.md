@@ -2,6 +2,27 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.07] — 2026-12-03
+
+### Fixed
+- La sesión de Nothing ahora se resuelve mediante una ruta absoluta dentro de su propio repositorio.
+- Nothing deja de depender del directorio desde el que se ejecuta el comando para localizar sus credenciales.
+- Se identifica explícitamente que Nothing y Nothing TSchool deben mantener carpetas de autenticación independientes.
+
+### Changed
+- Se actualiza la identidad de cliente a 26.1.07.
+- Se documenta el uso simultáneo como dos dispositivos vinculados independientes.
+- Se mantiene Baileys 6.7.24 en Nothing.
+
+### Compatibility
+- Nothing conserva el procesamiento exclusivo de chats privados.
+- Nothing TSchool conserva su proyecto y sesión independientes y queda destinado a grupos.
+- Ambos pueden usar el mismo número siempre que WhatsApp permita vincular otro dispositivo y cada proceso use sus propias credenciales.
+
+### Validation
+- Cambios de código publicados; la vinculación simultánea real debe probarse desde Termux.
+- No se borran ni migran sesiones automáticamente.
+
 ## [26.1.06] — 2026-12-03
 
 ### Fixed
