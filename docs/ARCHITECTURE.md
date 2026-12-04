@@ -1,50 +1,42 @@
-# Arquitectura conceptual de Nothing
+# Arquitectura de Nothing
 
-Este documento define límites y principios. No prescribe todavía un framework ni una implementación concreta.
+## Principio de diseño
+Nothing es un runtime modular para conversaciones privadas. Resuelve localmente lo que no requiere IA y delega a Nothing-AI solo las capacidades que necesiten modelos externos.
 
 ## Capas
+1. Adapter WhatsApp: autenticación, eventos y transporte.
+2. Runtime: ciclo de vida, límites de mensajes y separación de chats privados.
+3. Command Registry: comandos, alias, prefijos, permisos y ejecución.
+4. Plugin Loader: extensiones locales con contrato register(api).
+5. Services: diagnóstico, persistencia, automatizaciones y futuros adaptadores.
+6. Nothing-AI: interfaz futura para proveedores, contexto y límites de uso.
 
-1. **Producto Nothing:** experiencia, comandos, permisos y herramientas para conversaciones privadas.
-2. **Servicios de Nothing-AI:** proveedores de modelos, gestión de contexto, procesamiento y capacidades de IA.
-3. **Servicios internos de Nothing:** utilidades técnicas, automatizaciones e integraciones propias.
-4. **Adaptadores de plataforma:** conexión con WhatsApp u otras plataformas compatibles.
-5. **Persistencia de Nothing:** almacenamiento, sesiones, preferencias y memoria privada con separación explícita por usuario.
+## Multi-prefijo
+- Lista global configurable por BOT_PREFIXES.
+- Preferencias de prefijos por chat.
+- Máximo de ocho prefijos por chat y tres caracteres por prefijo.
+- Parser centralizado; los comandos no implementan su propio reconocimiento.
 
-## Límites de responsabilidad
+## Persistencia
+Los datos locales se almacenan bajo data/ y se indexan por identificador de chat. Las notas se crean solo cuando el usuario invoca remember y pueden consultarse o borrarse mediante recall y forget. Las credenciales se mantienen en session-v2/ y nunca se comparten con TSchool.
 
-### Nothing
+## Plugins
+Un plugin exporta register(api) y registra comandos. Los plugins se ejecutan con los permisos del proceso Node.js; no hay sandbox en esta versión. Por ello solo deben instalarse extensiones de confianza.
 
-- Controla su experiencia de uso general en chats privados.
-- Administra sus propios comandos, herramientas, permisos y automatizaciones.
-- Decide cuándo invocar Nothing-AI y cuándo resolver una operación localmente.
-- Mantiene su propia configuración, sesiones, memoria y datos.
-- No carga ni ejecuta funciones, comandos, planes, permisos o flujos de Nothing TSchool.
+## Seguridad
+- Límite de ejecución: chats privados; los grupos se descartan en el runtime.
+- No imprimir códigos de vinculación ni credenciales en logs.
+- Límite de frecuencia por comando y usuario.
+- Persistencia local con escritura temporal y renombrado atómico.
+- Las claves de proveedores IA no se incluyen en el repositorio.
+- La IA no recibe mensajes hasta implementar un adaptador explícito.
 
-### Nothing-AI
+## Separación de productos
+Nothing no importa el runtime, comandos, datos, planes ni configuración de Nothing TSchool. TSchool conserva su ciclo de desarrollo, autenticación y operación de grupos por separado.
 
-- Expone capacidades mediante contratos internos documentados.
-- Centraliza la integración con proveedores de IA cuando sea conveniente.
-- Gestiona errores, límites, observabilidad y configuración de proveedores.
-- No debe asumir que todos los mensajes o funciones requieren IA.
-- No debe introducir dependencias académicas de TSchool en Nothing.
-
-## Exclusión arquitectónica de TSchool
-
-Nothing TSchool es un proyecto independiente y queda fuera del runtime de Nothing para chats privados. No se importará su núcleo, configuración, base de datos, memoria, comandos, planes ni lógica de grupos. Una posible biblioteca compartida en el futuro deberá ser genérica, estar documentada y no incorporar comportamiento específico de TSchool.
-
-## Reglas técnicas
-
-- Preferir módulos pequeños con responsabilidades explícitas.
-- Definir contratos de entrada, salida y errores para servicios internos.
-- No compartir memoria o sesiones entre usuarios por defecto.
-- Mantener secretos fuera del repositorio; utilizar variables de entorno y ejemplos sin credenciales.
-- Validar permisos en el servidor, no solo en la interfaz o el comando.
-- Aplicar límites de uso, manejo de errores y registros sin datos sensibles.
-- Añadir pruebas para lógica crítica y cambios de comportamiento.
-- Documentar cambios incompatibles y procedimientos de migración.
-
-## Flujo conceptual
-
-`Chat privado → núcleo de Nothing → módulo interno o servicio de Nothing-AI (si aplica)`
-
-Si una función no necesita IA, Nothing puede ejecutarla directamente con su módulo correspondiente.
+## Próximas capas
+- Adaptadores de IA intercambiables con límites, timeout y fallback.
+- Motor de tareas programadas persistentes.
+- Sistema de permisos granular con roles configurables.
+- Pruebas de integración del transporte y simulación de reconexiones.
+- Telemetría local con exportación voluntaria y sin contenido de mensajes.
