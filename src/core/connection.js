@@ -1,12 +1,13 @@
 import makeWASocket, {
   DisconnectReason,
+  fetchLatestWaWebVersion,
   useMultiFileAuthState
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { handlePrivateMessage } from '../commands/index.js';
 import { showPairingCode, showQr, status } from './terminal.js';
 
-const logger = pino({ level: process.env.LOG_LEVEL || 'info' });
+const logger = pino({ level: process.env.LOG_LEVEL || 'warn' });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_RECONNECT_ATTEMPTS = 5;
 const PAIRING_DELAY_MS = 5000;
@@ -26,6 +27,24 @@ function isTerminalDisconnect(code) {
 }
 
 export async function startConnection(selection) {
+  status('INFO', 'Consultando la versión actual de WhatsApp Web');
+
+  // A fixed/bundled WA Web revision can be rejected with 405 after the
+  // Noise handshake. Resolve the live client_revision before opening a socket.
+  const versionResult = await fetchLatestWaWebVersion({ timeout: 15000 });
+  if (!versionResult.isLatest || !Array.isArray(versionResult.version)) {
+    logger.error(
+      { message: versionResult.error?.message || 'No se pudo resolver la revisión' },
+      'Falló la consulta de la versión actual de WhatsApp Web'
+    );
+    throw new Error(
+      'No se pudo obtener la versión actual de WhatsApp Web. Comprueba internet e inténtalo de nuevo.'
+    );
+  }
+
+  const waVersion = versionResult.version;
+  status('OK', `Versión de WhatsApp Web detectada: ${waVersion.join('.')}`);
+
   const { state, saveCreds } = await useMultiFileAuthState('./session');
   let activeSocket = null;
   let reconnectAttempts = 0;
@@ -38,6 +57,7 @@ export async function startConnection(selection) {
 
     pairingRequested = false;
     const sock = makeWASocket({
+      version: waVersion,
       auth: state,
       logger,
       printQRInTerminal: false,
@@ -46,7 +66,7 @@ export async function startConnection(selection) {
       generateHighQualityLinkPreview: false,
       connectTimeoutMs: 60000,
       keepAliveIntervalMs: 30000,
-      browser: ['Nothing', 'Chrome', '26.1.05']
+      browser: ['Nothing', 'Chrome', '26.1.06']
     });
 
     activeSocket = sock;
@@ -59,8 +79,6 @@ export async function startConnection(selection) {
         showQr(qr);
       }
 
-      // Baileys emits a QR payload in phone-number pairing mode too.
-      // Wait for that signal before requesting the numeric pairing code.
       if (
         qr &&
         selection.method === 'pairing' &&
