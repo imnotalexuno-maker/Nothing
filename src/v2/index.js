@@ -2,27 +2,32 @@ import 'dotenv/config';
 import pino from 'pino';
 import { config } from './config.js';
 import { createRuntime } from './core/runtime.js';
-import { startConnection } from './core/connection.js';
-const logger=pino({level:config.logLevel});
-let connection;
+import { startBridgeWebhook } from './core/bridge.js';
+
+const logger = pino({ level: config.logLevel });
+let webhook;
+
 function banner() {
   console.log('\n  NOTHING · PRIVATE RUNTIME');
-  console.log('  Modular Core · Multi-Prefix · Plugin System · v'+config.version+'\n');
+  console.log('  ReStructure · whatsmeow Bridge · Multi-Prefix · v' + config.version + '\n');
 }
+
 async function main() {
   banner();
   console.log('  [BOOT] Preparando almacenamiento privado...');
-  const runtime=await createRuntime(logger);
-  console.log('  [OK] Núcleo listo · '+runtime.plugins+' plugins');
-  console.log('  [OK] Prefijos globales: '+config.prefixes.join(' '));
-  console.log('  [BOOT] Consultando WhatsApp Web...');
-  connection=await startConnection(runtime);
+  const runtime = await createRuntime(logger);
+  console.log('  [OK] Núcleo listo · ' + runtime.plugins + ' plugins');
+  console.log('  [OK] Prefijos globales: ' + config.prefixes.join(' '));
+  webhook = await startBridgeWebhook(runtime, logger);
+  console.log('  [OK] Webhook privado en ' + config.bridge.webhookHost + ':' + config.bridge.webhookPort);
+  console.log('  [BOOT] Esperando al conector WhatsApp (Go/whatsmeow)...');
 }
-function shutdown(signal) {
-  console.log('\n  [STOP] '+signal+' · Cerrando Nothing...');
-  connection?.stop();
+
+async function shutdown(signal) {
+  console.log('\n  [STOP] ' + signal + ' · Cerrando Nothing...');
+  await new Promise(resolve => webhook?.close(resolve) ?? resolve());
   process.exit(0);
 }
-process.once('SIGINT',()=>shutdown('SIGINT'));
-process.once('SIGTERM',()=>shutdown('SIGTERM'));
-main().catch(error=>{console.error('\n  [FATAL] '+error.message+'\n');process.exitCode=1;});
+process.once('SIGINT', () => void shutdown('SIGINT'));
+process.once('SIGTERM', () => void shutdown('SIGTERM'));
+main().catch(error => { console.error('\n  [FATAL] ' + error.message + '\n'); process.exitCode = 1; });
