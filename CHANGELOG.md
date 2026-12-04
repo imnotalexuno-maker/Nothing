@@ -2,6 +2,22 @@
 
 Los cambios notables de Nothing se documentan aquí.
 
+## [26.1.06] — 2026-12-03
+
+### Fixed
+- Se identifica que el error 405 provenía de anunciar una revisión de WhatsApp Web obsoleta.
+- Nothing consulta la revisión activa de WhatsApp Web antes de crear el socket.
+- Si no puede obtener la revisión actual, detiene el inicio con un mensaje claro en lugar de insistir con una versión antigua.
+- Se reduce el ruido del registro de Baileys: el nivel predeterminado pasa a `warn` para no imprimir cargas internas de vinculación.
+
+### Changed
+- Se mantiene Baileys 6.7.24 para evitar introducir de golpe los cambios incompatibles de la rama 7.x.
+- Se actualiza la identidad de versión del cliente Nothing a 26.1.06.
+
+### Validation
+- La función `fetchLatestWaWebVersion` está exportada en Baileys 6.7.24.
+- La conexión real debe volver a probarse desde Termux; no se declara validada todavía.
+
 ## [26.1.05] — 2026-12-03
 
 ### Fixed
@@ -21,10 +37,6 @@ Los cambios notables de Nothing se documentan aquí.
 - Se conserva la separación de sesión local y repositorio.
 - Nothing continúa limitado a chats privados; no se añaden funciones de envío masivo.
 - Nothing TSchool permanece fuera de este proyecto.
-
-### Validation
-- La sintaxis se puede comprobar con `npm run check`.
-- La vinculación real y la reconexión deben validarse en Termux; no se declaran probadas en un dispositivo desde este cambio.
 
 ## [26.1.04] — 2026-12-03
 
