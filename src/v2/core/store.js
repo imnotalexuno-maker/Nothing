@@ -16,7 +16,7 @@ function record(jid) {
   return state.users[jid];
 }
 function persist() {
-  queue = queue.then(async () => {
+  queue = queue.catch(() => {}).then(async () => {
     const temp = file + '.tmp';
     await writeFile(temp, JSON.stringify(state, null, 2), { mode: 0o600 });
     await rename(temp, file);
