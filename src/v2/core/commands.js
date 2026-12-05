@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { isPrivateJid } from './jid.js';
 import { addNote, clearNotes, getNotes, getUserSettings, setUserPrefixes } from './store.js';
 const registry = new Map();
 const aliases = new Map();
@@ -95,7 +96,7 @@ function unwrap(message) {
 }
 export async function dispatchMessage(sock, message, logger) {
   const jid = message.key?.remoteJid;
-  if (!jid || !jid.endsWith('@s.whatsapp.net') || message.key?.fromMe || !message.message) return;
+  if (!isPrivateJid(jid) || message.key?.fromMe || !message.message) return;
   const content = unwrap(message.message);
   const text = (content?.conversation ?? content?.extendedTextMessage?.text ?? content?.imageMessage?.caption ?? content?.videoMessage?.caption ?? '').trim();
   if (!text) return;

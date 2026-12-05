@@ -4,7 +4,7 @@
 Nothing es un runtime modular para conversaciones privadas. Resuelve localmente lo que no requiere IA y delega a Nothing-AI solo las capacidades que necesiten modelos externos.
 
 ## Capas
-1. Adapter WhatsApp: autenticación, eventos y transporte.
+1. Adapter WhatsApp: autenticación, eventos y transporte. Por defecto es directo (Baileys en el mismo proceso, con menú Código/QR); el conector Go/whatsmeow es opcional.
 2. Runtime: ciclo de vida, límites de mensajes y separación de chats privados.
 3. Command Registry: comandos, alias, prefijos, permisos y ejecución.
 4. Plugin Loader: extensiones locales con contrato register(api).
