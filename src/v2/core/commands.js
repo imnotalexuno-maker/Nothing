@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { askAI, getAIStatus } from '../ai/router.js';
 import { isPrivateJid } from './jid.js';
 import { addNote, clearNotes, getNotes, getUserSettings, setUserPrefixes } from './store.js';
 const registry = new Map();
@@ -80,8 +81,23 @@ function installBuiltins() {
     const mem = process.memoryUsage();
     return '*NOTHING PULSE*\nProceso: activo\nRSS: ' + Math.round(mem.rss/1048576) + ' MB\nHeap: ' + Math.round(mem.heapUsed/1048576) + ' MB\nNode: ' + process.version + '\nComandos: ' + registry.size;
   }});
-  registerCommand({ name: 'ai', category: 'IA', description: 'Consulta el estado del adaptador de IA.', async execute() {
-    return config.ai.provider && config.ai.apiKey ? 'Proveedor configurado (' + config.ai.provider + '), pero el adaptador permanece desactivado hasta validar su integración.' : 'Nothing-AI está preparado para integrar proveedores. No hay API configurada ni se envían datos a terceros.';
+  registerCommand({ name: 'ai', aliases: ['ia', 'ask'], category: 'IA', description: 'Pregunta a Nothing-AI; !ai status muestra proveedores.', async execute(ctx) {
+    const query = ctx.raw.trim();
+    if (!query || query.toLowerCase() === 'status') {
+      const status = getAIStatus();
+      const lines = [
+        '*NOTHING-AI · ESTADO*',
+        'Principal: ' + status.primary,
+        'Respaldo: ' + (status.fallbacks.join(', ') || 'ninguno'),
+        ...status.providers.map(item => (item.configured ? '🟢 ' : '⚪ ') + item.name + ' · ' + item.model),
+        '',
+        status.ready ? 'Listo. Usa ' + ctx.prefix + 'ai tu pregunta' : 'Falta configurar al menos una API key.'
+      ];
+      return lines.join('\n');
+    }
+    if (query.toLowerCase() === 'help') return 'Uso: !ai tu pregunta\nEstado: !ai status\nAlias: !ia / !ask';
+    const result = await askAI(query);
+    return result.answer + '\n\n_· ' + result.provider + ' / ' + result.model + '_';
   }});
 }
 installBuiltins();
