@@ -85,7 +85,27 @@ async function openai(prompt) {
   return text;
 }
 
-export const providers = Object.freeze({ gemini, anthropic, openai });
+// OpenAI-compatible endpoints (Groq, OpenRouter, DeepSeek, Mistral, Together, etc.).
+// The key is sent only to the exact base URL configured by the operator.
+async function compatible(prompt) {
+  const { key, model, baseUrl, label } = config.ai.providers.compatible;
+  if (!key) throw new Error('El proveedor compatible no tiene API key configurada.');
+  if (!baseUrl || !model) throw new Error('Falta COMPATIBLE_BASE_URL o COMPATIBLE_MODEL en .env.');
+  const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const data = await requestJson(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model, messages: [{ role: 'user', content: prompt }],
+      temperature: 0.7, max_tokens: 2048
+    })
+  });
+  const text = data.choices?.[0]?.message?.content?.trim();
+  if (!text) throw new Error(`${label || 'Proveedor compatible'} devolvió una respuesta vacía.`);
+  return text;
+}
+
+export const providers = Object.freeze({ gemini, anthropic, openai, compatible });
 
 export function providerOrder() {
   return [config.ai.primary, ...config.ai.fallbacks]
@@ -94,7 +114,7 @@ export function providerOrder() {
 
 export function providerStatus() {
   return providerOrder().map(name => ({
-    name,
+    name: name === 'compatible' ? config.ai.providers.compatible.label || 'compatible' : name,
     configured: Boolean(config.ai.providers[name].key),
     model: config.ai.providers[name].model
   }));
