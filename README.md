@@ -7,7 +7,7 @@
 - **Nothing-AI:** capa de proveedores y servicios de inteligencia artificial.
 - **Nothing TSchool:** producto académico independiente para grupos. No comparte runtime, comandos, datos ni sesiones con Nothing.
 
-## Nothing 26.1.11
+## Nothing 26.1.12
 
 `npm start` se conecta directamente a WhatsApp, sin puente ni procesos extra:
 
@@ -40,7 +40,28 @@
 | `!recall` | Consulta notas |
 | `!forget` | Borra notas |
 | `!health` | Diagnóstico local |
-| `!ai` | Estado de IA |
+| `!ai` / `!ia` / `!ask` | Consulta Nothing-AI o revisa su estado |
+
+### Nothing-AI · Gemini principal y respaldo automático
+
+La capa de IA usa APIs HTTP oficiales, sin SDK adicional:
+
+- Gemini es el proveedor principal (`gemini-2.5-flash` por defecto).
+- Respaldo opcional en Anthropic y OpenAI, en el orden definido por `AI_FALLBACKS`.
+- Si un proveedor falla, el router intenta el siguiente proveedor configurado y con clave.
+- Timeout por solicitud: 45 segundos. No hay reintentos infinitos.
+- Las preguntas se envían al proveedor externo que responda; no se guarda historial conversacional ni se envía contexto de otros chats.
+- Los secretos se leen desde `.env`; nunca deben escribirse en el código ni subirse al repositorio.
+
+Configura `GEMINI_API_KEY` y, si deseas respaldo real, también `ANTHROPIC_API_KEY` y/o `OPENAI_API_KEY`. Los nombres de modelo se pueden cambiar con `GEMINI_MODEL`, `ANTHROPIC_MODEL` y `OPENAI_MODEL`.
+
+Ejemplos:
+- `!ai status` — estado de proveedores y modelos.
+- `!ai ¿Qué es una API REST?` — consulta a Gemini; usa respaldo si falla.
+- `!ia explica async/await` — alias en español.
+- `!ask resume este texto...` — alias alternativo.
+
+No configures claves de respaldo si no tienes cuentas y acceso a esas APIs. La ausencia de una clave simplemente desactiva ese proveedor.
 
 ## Requisitos
 - Node.js 20 o superior.
