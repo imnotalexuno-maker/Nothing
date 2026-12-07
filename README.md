@@ -53,7 +53,7 @@ La capa de IA usa APIs HTTP oficiales, sin SDK adicional:
 - Las preguntas se envían al proveedor externo que responda; no se guarda historial conversacional ni se envía contexto de otros chats.
 - Los secretos se leen desde `.env`; nunca deben escribirse en el código ni subirse al repositorio.
 
-Configura `GEMINI_API_KEY` y, si deseas respaldo real, también `ANTHROPIC_API_KEY` y/o `OPENAI_API_KEY`. Los nombres de modelo se pueden cambiar con `GEMINI_MODEL`, `ANTHROPIC_MODEL` y `OPENAI_MODEL`.
+Configura Gemini de forma guiada con `npm run start:setup:ai`; el script solicita la clave sin mostrarla y actualiza solo las variables de Nothing-AI en `.env`, conservando el resto de la configuración. Para respaldo real, configura también `ANTHROPIC_API_KEY` y/o `OPENAI_API_KEY`. Los nombres de modelo se pueden cambiar con `GEMINI_MODEL`, `ANTHROPIC_MODEL` y `OPENAI_MODEL`.
 
 Ejemplos:
 - `!ai status` — estado de proveedores y modelos.
@@ -71,6 +71,7 @@ No configures claves de respaldo si no tienes cuentas y acceso a esas APIs. La a
 ## Ejecución
 ```sh
 npm install
+npm run start:setup:ai
 npm run check
 npm test
 npm start
