@@ -39,7 +39,14 @@ async function gemini(prompt) {
     })
   });
   const text = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
-  if (!text) throw new Error(data.promptFeedback?.blockReason ? 'Gemini bloqueó la solicitud por sus políticas.' : 'Gemini devolvió una respuesta vacía.');
+  if (!text) {
+    if (data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason === 'SAFETY') {
+      const error = new Error('Gemini bloqueó la solicitud por sus políticas.');
+      error.noFallback = true;
+      throw error;
+    }
+    throw new Error('Gemini devolvió una respuesta vacía.');
+  }
   return text;
 }
 
