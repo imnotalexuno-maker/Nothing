@@ -126,7 +126,7 @@ export async function startConnection(runtime, options = {}) {
     const sock = baileys.makeWASocket({
       ...(waVersion ? { version: waVersion } : {}),
       auth: auth.state, logger, printQRInTerminal: false,
-      browser: ['Nothing', 'Chrome', config.version],
+      browser: ['Ubuntu', 'Chrome', '22.04.4'], // así aparece en Dispositivos vinculados
       markOnlineOnConnect: false, syncFullHistory: false, generateHighQualityLinkPreview: false,
       connectTimeoutMs: 60000, keepAliveIntervalMs: 25000
     });
