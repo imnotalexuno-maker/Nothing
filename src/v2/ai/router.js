@@ -11,6 +11,15 @@ export function getAIStatus() {
   };
 }
 
+export function isQuotaError(error) {
+  return error?.status === 429 || /quota|resource[_ -]?exhausted|rate.?limit/i.test(String(error?.message || ''));
+}
+
+function summarizeFailure(name, error) {
+  const message = String(error?.message || 'error').slice(0, 180);
+  return `${name}: ${message}`;
+}
+
 export async function askAI(prompt) {
   const input = String(prompt ?? '').trim();
   if (!input) throw new Error('Escribe una pregunta después de !ai.');
@@ -23,15 +32,28 @@ export async function askAI(prompt) {
   }
 
   const failures = [];
+  let geminiQuotaExceeded = false;
   for (const name of configured) {
     try {
       const answer = await providers[name](input);
       return { answer, provider: name, model: config.ai.providers[name].model };
     } catch (error) {
       if (error?.noFallback) throw error;
-      failures.push(`${name}: ${String(error?.message || 'error').slice(0, 180)}`);
-      // Fail over on provider/API errors. Do not retry indefinitely.
+      if (name === 'gemini' && isQuotaError(error)) geminiQuotaExceeded = true;
+      failures.push(summarizeFailure(name, error));
     }
   }
+
+  if (geminiQuotaExceeded) {
+    const fallbackAdvice = configured.length > 1
+      ? 'También fallaron los proveedores de respaldo: ' + failures.filter(item => !item.startsWith('gemini:')).join(' | ')
+      : 'No hay otro proveedor configurado. Añade una clave válida de Anthropic u OpenAI a .env para que Nothing pueda continuar cuando Gemini agote su cuota.';
+    throw new Error(
+      'Se agotó la cuota de Gemini (límite 429). No es un fallo de WhatsApp ni de Termux. ' +
+      'Revisa los límites y la facturación de Gemini Developer API: https://ai.google.dev/gemini-api/docs/rate-limits. ' +
+      fallbackAdvice
+    );
+  }
+
   throw new Error('Ningún proveedor pudo responder. ' + failures.join(' | '));
 }
