@@ -39,6 +39,8 @@
 | `!health` | Diagnóstico local |
 | `!ai` / `!ia` / `!ask` | Consulta Nothing-AI |
 | `!ai status` | Estado de proveedores y modelos |
+| `!voz texto` / `!tts texto` | Convierte texto en audio con ElevenLabs |
+| `!voz status` | Estado de la integración de voz |
 
 ### Nothing-AI · proveedores
 
@@ -70,6 +72,23 @@ Ejemplos:
 - `!ai status` — estado de proveedores y modelos.
 - `!ai ¿Qué es una API REST?` — consulta al proveedor principal y usa respaldos si falla.
 - `!ia explica async/await` — alias en español.
+
+### ElevenLabs · texto a voz
+
+ElevenLabs se integra como servicio de audio, no como modelo de chat ni como respaldo de Gemini. Su API oficial de Text-to-Speech devuelve audio MP3 y usa el encabezado `xi-api-key`.
+
+Configura estas variables en `.env`:
+- `ELEVENLABS_API_KEY`: clave API de ElevenLabs.
+- `ELEVENLABS_VOICE_ID`: ID de una voz disponible en tu cuenta.
+- `ELEVENLABS_MODEL`: modelo TTS; valor predeterminado `eleven_multilingual_v2`.
+
+Uso:
+- `!voz texto que quieres escuchar` — genera un audio y lo envía al chat privado.
+- `!voz status` — comprueba si la integración está configurada.
+
+El comando admite hasta 1,500 caracteres por solicitud. La generación consume cuota/créditos de ElevenLabs según el plan y el servicio. La voz debe estar disponible para tu cuenta. Para encontrar el ID, consulta el catálogo de voces de ElevenLabs o copia el ID desde My Voices. El envío de audio está disponible en el transporte directo de Baileys; el transporte bridge todavía no transmite archivos de audio. Nothing no clona voces ni intenta identificar voces de terceros.
+
+Documentación oficial: [Text to Speech](https://elevenlabs.io/docs/api-reference/text-to-speech/convert) · [List voices](https://elevenlabs.io/docs/api-reference/voices/search).
 
 ### Requisitos y ejecución
 - Node.js 20 o superior.
