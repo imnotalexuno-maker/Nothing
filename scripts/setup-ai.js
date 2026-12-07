@@ -1,18 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import readline from "node:readline";
 
 const envPath = path.resolve(process.cwd(), ".env");
-
-function ask(question) {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    rl.question(question, (answer) => {
-      rl.close();
-      resolve(answer.trim());
-    });
-  });
-}
 
 function askSecret(question) {
   return new Promise((resolve, reject) => {
@@ -20,6 +9,7 @@ function askSecret(question) {
       reject(new Error("Se necesita una terminal interactiva para introducir la clave de forma oculta."));
       return;
     }
+
     process.stdout.write(question);
     let value = "";
     const onData = (chunk) => {
@@ -40,6 +30,7 @@ function askSecret(question) {
         else if (char >= " ") value += char;
       }
     };
+
     process.stdin.setRawMode(true);
     process.stdin.resume();
     process.stdin.on("data", onData);
@@ -48,7 +39,7 @@ function askSecret(question) {
 
 function setEnv(content, key, value) {
   const line = `${key}=${value}`;
-  const pattern = new RegExp(`^${key.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}=.*$`, "m");
+  const pattern = new RegExp(`^${key}=.*$`, "m");
   return pattern.test(content)
     ? content.replace(pattern, line)
     : `${content.trimEnd()}\n${line}\n`;
@@ -73,6 +64,7 @@ async function main() {
 
   fs.writeFileSync(envPath, content, { mode: 0o600 });
   try { fs.chmodSync(envPath, 0o600); } catch {}
+
   console.log("\nConfiguración guardada en .env.");
   console.log("Proveedor principal: Gemini");
   console.log("Respaldos: Anthropic y OpenAI (solo se activan si sus claves ya están configuradas).");
