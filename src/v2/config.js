@@ -38,6 +38,13 @@ export const config = Object.freeze({
     webhookHost: process.env.NOTHING_WEBHOOK_HOST || '127.0.0.1',
     webhookPort: Number(process.env.NOTHING_WEBHOOK_PORT || 3031)
   },
+  audio: {
+    elevenlabs: {
+      key: process.env.ELEVENLABS_API_KEY || '',
+      voiceId: process.env.ELEVENLABS_VOICE_ID || '',
+      model: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2'
+    }
+  },
   ai: {
     primary: ['gemini', 'anthropic', 'openai', 'compatible'].includes(aiPrimary) ? aiPrimary : 'gemini',
     fallbacks: aiFallbacks,
