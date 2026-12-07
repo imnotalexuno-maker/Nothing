@@ -49,11 +49,13 @@ La capa de IA usa APIs HTTP oficiales, sin SDK adicional:
 - Gemini es el proveedor principal (`gemini-2.5-flash` por defecto).
 - Respaldo opcional en Anthropic y OpenAI, en el orden definido por `AI_FALLBACKS`.
 - Si un proveedor falla, el router intenta el siguiente proveedor configurado y con clave.
-- Timeout por solicitud: 45 segundos. No hay reintentos infinitos.
+- Timeout por solicitud: 120 segundos. No hay reintentos infinitos.
 - Las preguntas se envían al proveedor externo que responda; no se guarda historial conversacional ni se envía contexto de otros chats.
 - Los secretos se leen desde `.env`; nunca deben escribirse en el código ni subirse al repositorio.
 
-Configura `GEMINI_API_KEY` y, si deseas respaldo real, también `ANTHROPIC_API_KEY` y/o `OPENAI_API_KEY`. Los nombres de modelo se pueden cambiar con `GEMINI_MODEL`, `ANTHROPIC_MODEL` y `OPENAI_MODEL`.
+Configura Gemini de forma guiada con `npm run start:setup:ai`. El asistente usa entrada compatible con Termux, consulta el catálogo de modelos que admite la API key y muestra un menú; si la clave tiene acceso API a `gemini-4-neon`, aparecerá como opción preferente. Actualiza solo las variables de Nothing-AI en `.env` y conserva el resto de la configuración. Para respaldo real, configura también `ANTHROPIC_API_KEY` y/o `OPENAI_API_KEY`. Los nombres de modelo se pueden cambiar con `GEMINI_MODEL`, `ANTHROPIC_MODEL` y `OPENAI_MODEL`.
+
+**Importante:** tener Gemini 4 Neon en la app de Gemini o mediante una suscripción de Google AI no garantiza que la misma cuenta tenga ese modelo habilitado en la Gemini Developer API. Nothing usa una API key de AI Studio; el menú solo muestra modelos que esa clave devuelve como compatibles. La facturación y los límites de la API son independientes de la suscripción de la app.
 
 Ejemplos:
 - `!ai status` — estado de proveedores y modelos.
@@ -71,6 +73,7 @@ No configures claves de respaldo si no tienes cuentas y acceso a esas APIs. La a
 ## Ejecución
 ```sh
 npm install
+npm run start:setup:ai
 npm run check
 npm test
 npm start
