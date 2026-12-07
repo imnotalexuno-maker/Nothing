@@ -15,6 +15,12 @@ function parseLinkMethod(value) {
   if (['code', 'codigo', 'código', 'pairing', '2'].includes(method)) return 'code';
   return '';
 }
+function parseProviderList(value) {
+  return [...new Set(String(value || '').split(/[;,]/).map(item => item.trim().toLowerCase()).filter(Boolean))]
+    .filter(name => ['gemini', 'anthropic', 'openai'].includes(name));
+}
+const aiPrimary = (process.env.AI_PROVIDER || 'gemini').trim().toLowerCase();
+const aiFallbacks = parseProviderList(process.env.AI_FALLBACKS || 'anthropic,openai').filter(name => name !== aiPrimary);
 const dataDir = path.join(ROOT, 'data');
 export const config = Object.freeze({
   root: ROOT, version: '26.1.11',
@@ -33,6 +39,23 @@ export const config = Object.freeze({
     webhookHost: process.env.NOTHING_WEBHOOK_HOST || '127.0.0.1',
     webhookPort: Number(process.env.NOTHING_WEBHOOK_PORT || 3031)
   },
-  ai: { provider: process.env.AI_PROVIDER || '', apiKey: process.env.AI_API_KEY || '', model: process.env.AI_MODEL || '' },
+  ai: {
+    primary: ['gemini', 'anthropic', 'openai'].includes(aiPrimary) ? aiPrimary : 'gemini',
+    fallbacks: aiFallbacks,
+    providers: {
+      gemini: {
+        key: process.env.GEMINI_API_KEY || (aiPrimary === 'gemini' ? process.env.AI_API_KEY : '') || '',
+        model: process.env.GEMINI_MODEL || (aiPrimary === 'gemini' ? process.env.AI_MODEL : '') || 'gemini-2.5-flash'
+      },
+      anthropic: {
+        key: process.env.ANTHROPIC_API_KEY || (aiPrimary === 'anthropic' ? process.env.AI_API_KEY : '') || '',
+        model: process.env.ANTHROPIC_MODEL || (aiPrimary === 'anthropic' ? process.env.AI_MODEL : '') || 'claude-sonnet-4-20250514'
+      },
+      openai: {
+        key: process.env.OPENAI_API_KEY || (aiPrimary === 'openai' ? process.env.AI_API_KEY : '') || '',
+        model: process.env.OPENAI_MODEL || (aiPrimary === 'openai' ? process.env.AI_MODEL : '') || 'gpt-4.1-mini'
+      }
+    }
+  },
   commandCooldownMs: 700, maxMessageLength: 4000
 });
