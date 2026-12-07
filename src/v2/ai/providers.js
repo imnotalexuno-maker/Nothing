@@ -1,7 +1,7 @@
 import { config } from '../config.js';
 
 const RETRYABLE = new Set([408, 409, 429, 500, 502, 503, 504]);
-const TIMEOUT_MS = 45000;
+const TIMEOUT_MS = 120000;
 
 function clean(value) {
   return String(value ?? '').trim();
@@ -35,7 +35,7 @@ async function gemini(prompt) {
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+      generationConfig: { maxOutputTokens: 2048 }
     })
   });
   const text = data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('').trim();
