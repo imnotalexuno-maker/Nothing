@@ -131,6 +131,7 @@ export async function dispatchMessage(sock, message, logger) {
     if (result) await sock.sendMessage(jid, { text:String(result).slice(0,config.maxMessageLength) }, { quoted:message });
   } catch (error) {
     logger.error({ err:error, command:name }, 'Command execution failed');
-    const userMessage = name === 'ai' && error?.message ? String(error.message).slice(0, config.maxMessageLength) : 'Nothing encontró un error al ejecutar ese comando.';\n    await sock.sendMessage(jid, { text:userMessage }, { quoted:message }).catch(() => {});
+    const userMessage = name === 'ai' && error?.message ? String(error.message).slice(0, config.maxMessageLength) : 'Nothing encontró un error al ejecutar ese comando.';
+    await sock.sendMessage(jid, { text:userMessage }, { quoted:message }).catch(() => {});
   }
 }
