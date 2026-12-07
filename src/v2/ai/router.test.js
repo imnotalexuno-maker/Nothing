@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getAIStatus } from './router.js';
+import { getAIStatus, isQuotaError } from './router.js';
 import { providerOrder } from './providers.js';
 
 test('Gemini is the default primary provider', () => {
@@ -19,4 +19,16 @@ test('AI status never exposes API keys', () => {
 test('provider order contains no duplicates', () => {
   const order = providerOrder();
   assert.equal(new Set(order).size, order.length);
+});
+
+test('Gemini quota errors are identified by HTTP 429', () => {
+  assert.equal(isQuotaError({ status: 429, message: 'Too many requests' }), true);
+});
+
+test('Gemini quota errors are identified by provider message', () => {
+  assert.equal(isQuotaError(new Error('You exceeded your current quota')), true);
+});
+
+test('ordinary authentication errors are not mislabeled as quota errors', () => {
+  assert.equal(isQuotaError({ status: 401, message: 'Invalid API key' }), false);
 });
