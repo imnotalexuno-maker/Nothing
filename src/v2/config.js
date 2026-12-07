@@ -23,7 +23,7 @@ const aiPrimary = (process.env.AI_PROVIDER || 'gemini').trim().toLowerCase();
 const aiFallbacks = parseProviderList(process.env.AI_FALLBACKS || 'anthropic,openai').filter(name => name !== aiPrimary);
 const dataDir = path.join(ROOT, 'data');
 export const config = Object.freeze({
-  root: ROOT, version: '26.1.12',
+  root: ROOT, version: '26.1.13',
   dataDir,
   sessionDir: path.resolve(ROOT, process.env.NOTHING_SESSION_DIR || 'session-v2'),
   lockFile: path.join(dataDir, 'nothing.lock'),
