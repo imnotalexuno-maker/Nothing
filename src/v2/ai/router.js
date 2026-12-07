@@ -28,6 +28,7 @@ export async function askAI(prompt) {
       const answer = await providers[name](input);
       return { answer, provider: name, model: config.ai.providers[name].model };
     } catch (error) {
+      if (error?.noFallback) throw error;
       failures.push(`${name}: ${String(error?.message || 'error').slice(0, 180)}`);
       // Fail over on provider/API errors. Do not retry indefinitely.
     }
