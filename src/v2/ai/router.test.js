@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getAIStatus, isQuotaError } from './router.js';
-import { providerOrder } from './providers.js';
+import { providerOrder, providers } from './providers.js';
 
 test('Gemini is the default primary provider', () => {
   const status = getAIStatus();
   assert.equal(status.primary, 'gemini');
   assert.deepEqual(providerOrder(), ['gemini', 'anthropic', 'openai']);
+});
+
+test('OpenAI-compatible adapter is registered', () => {
+  assert.equal(typeof providers.compatible, 'function');
 });
 
 test('AI status never exposes API keys', () => {

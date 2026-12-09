@@ -28,7 +28,7 @@ export async function askAI(prompt) {
   const order = providerOrder();
   const configured = order.filter(name => config.ai.providers[name].key);
   if (!configured.length) {
-    throw new Error('No hay proveedores configurados. Añade GEMINI_API_KEY y, opcionalmente, las claves de respaldo en .env.');
+    throw new Error('No hay proveedores configurados. Añade una API key y la configuración de su proveedor en .env.');
   }
 
   const failures = [];
@@ -36,7 +36,11 @@ export async function askAI(prompt) {
   for (const name of configured) {
     try {
       const answer = await providers[name](input);
-      return { answer, provider: name, model: config.ai.providers[name].model };
+      return {
+        answer,
+        provider: name === 'compatible' ? config.ai.providers.compatible.label || 'compatible' : name,
+        model: config.ai.providers[name].model
+      };
     } catch (error) {
       if (error?.noFallback) throw error;
       if (name === 'gemini' && isQuotaError(error)) geminiQuotaExceeded = true;
@@ -47,7 +51,7 @@ export async function askAI(prompt) {
   if (geminiQuotaExceeded) {
     const fallbackAdvice = configured.length > 1
       ? 'También fallaron los proveedores de respaldo: ' + failures.filter(item => !item.startsWith('gemini:')).join(' | ')
-      : 'No hay otro proveedor configurado. Añade una clave válida de Anthropic u OpenAI a .env para que Nothing pueda continuar cuando Gemini agote su cuota.';
+      : 'No hay otro proveedor configurado. Añade una clave válida de respaldo a .env para que Nothing pueda continuar cuando Gemini agote su cuota.';
     throw new Error(
       'Se agotó la cuota de Gemini (límite 429). No es un fallo de WhatsApp ni de Termux. ' +
       'Revisa los límites y la facturación de Gemini Developer API: https://ai.google.dev/gemini-api/docs/rate-limits. ' +

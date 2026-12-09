@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { askAI, getAIStatus } from '../ai/router.js';
+import { getVoiceStatus, synthesizeSpeech } from '../audio/elevenlabs.js';
 import { isPrivateJid } from './jid.js';
 import { addNote, clearNotes, getNotes, getUserSettings, setUserPrefixes } from './store.js';
 const registry = new Map();
@@ -81,6 +82,20 @@ function installBuiltins() {
     const mem = process.memoryUsage();
     return '*NOTHING PULSE*\nProceso: activo\nRSS: ' + Math.round(mem.rss/1048576) + ' MB\nHeap: ' + Math.round(mem.heapUsed/1048576) + ' MB\nNode: ' + process.version + '\nComandos: ' + registry.size;
   }});
+  registerCommand({ name: 'voz', aliases: ['tts'], category: 'Audio', description: 'Convierte texto en audio con ElevenLabs.', async execute(ctx) {
+    if (config.transport === 'bridge') return 'El comando voz requiere el transporte directo de Baileys; el modo bridge aún no envía archivos de audio.';
+    const query = ctx.raw.trim();
+    if (!query || query.toLowerCase() === 'status') {
+      const status = getVoiceStatus();
+      return '*NOTHING · ELEVENLABS*\nEstado: ' + (status.configured ? '🟢 configurado' : '⚪ sin configurar') +
+        '\nModelo: ' + status.model +
+        '\nVoz: ' + (status.voiceId ? 'configurada' : 'sin configurar') +
+        '\nUso: ' + ctx.prefix + 'voz texto que quieres escuchar';
+    }
+    if (query.toLowerCase() === 'help') return 'Uso: !voz texto\nEstado: !voz status\nConvierte hasta 1,500 caracteres en audio.';
+    const audio = await synthesizeSpeech(query);
+    return { audio, mimetype: 'audio/mpeg', ptt: false };
+  }});
   registerCommand({ name: 'ai', aliases: ['ia', 'ask'], category: 'IA', description: 'Pregunta a Nothing-AI; !ai status muestra proveedores.', async execute(ctx) {
     const query = ctx.raw.trim();
     if (!query || query.toLowerCase() === 'status') {
@@ -128,10 +143,14 @@ export async function dispatchMessage(sock, message, logger) {
   cooldowns.set(key, now);
   try {
     const result = await command.execute({ sender:jid, chat:jid, args:parsed.args, raw:parsed.raw, prefix:parsed.prefix, prefixes, receivedAt:now, message });
-    if (result) await sock.sendMessage(jid, { text:String(result).slice(0,config.maxMessageLength) }, { quoted:message });
+    if (result && typeof result === 'object' && Buffer.isBuffer(result.audio)) {
+      await sock.sendMessage(jid, { audio: result.audio, mimetype: result.mimetype || 'audio/mpeg', ptt: Boolean(result.ptt) }, { quoted:message });
+    } else if (result) {
+      await sock.sendMessage(jid, { text:String(result).slice(0,config.maxMessageLength) }, { quoted:message });
+    }
   } catch (error) {
     logger.error({ err:error, command:name }, 'Command execution failed');
-    const userMessage = name === 'ai' && error?.message ? String(error.message).slice(0, config.maxMessageLength) : 'Nothing encontró un error al ejecutar ese comando.';
+    const userMessage = ['ai', 'voz'].includes(name) && error?.message ? String(error.message).slice(0, config.maxMessageLength) : 'Nothing encontró un error al ejecutar ese comando.';
     await sock.sendMessage(jid, { text:userMessage }, { quoted:message }).catch(() => {});
   }
 }

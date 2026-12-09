@@ -1,6 +1,6 @@
 {
   "name": "nothings",
-  "version": "26.1.13",
+  "version": "26.1.14",
   "private": true,
   "description": "Nothing — plataforma modular para conversaciones privadas.",
   "type": "module",
@@ -8,9 +8,10 @@
   "scripts": {
     "start": "node src/v2/index.js",
     "bridge": "cd bridge && go run ./cmd/nothing-bridge",
-    "check": "node --check src/v2/config.js && node --check src/v2/ai/providers.js && node --check src/v2/ai/router.js && node --check src/v2/index.js && node --check src/v2/core/bridge.js && node --check src/v2/core/commands.js && node --check src/v2/core/connection.js && node --check src/v2/core/connection-policy.js && node --check src/v2/core/jid.js && node --check src/v2/core/store.js && node --check src/v2/core/plugins.js && node --check src/v2/core/runtime.js && node --check src/v2/core/session.js && node --check src/v2/core/terminal.js",
+    "check": "node --check src/v2/config.js && node --check src/v2/audio/elevenlabs.js && node --check src/v2/ai/providers.js && node --check src/v2/ai/router.js && node --check src/v2/index.js && node --check src/v2/core/bridge.js && node --check src/v2/core/commands.js && node --check src/v2/core/connection.js && node --check src/v2/core/connection-policy.js && node --check src/v2/core/jid.js && node --check src/v2/core/store.js && node --check src/v2/core/plugins.js && node --check src/v2/core/runtime.js && node --check src/v2/core/session.js && node --check src/v2/core/terminal.js && node --check scripts/setup-ai-compatible.js",
     "test": "node --test",
-    "start:setup:ai": "node scripts/setup-ai.js"
+    "start:setup:ai": "node scripts/setup-ai.js",
+    "start:setup:ai:compatible": "node scripts/setup-ai-compatible.js"
   },
   "engines": {
     "node": ">=20.0.0"
